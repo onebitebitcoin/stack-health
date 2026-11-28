@@ -63,6 +63,20 @@ echo ""
 echo "[1/8] git pull..."
 cd "$APP_DIR"
 git restore nginx/upstream.conf 2>/dev/null || true
+# 서버에서 추적 파일을 직접 고친 채로 두면 pull --rebase가 거부돼 배포가 멈춘다.
+# (2026-09-29 v0.32.3 배포 실패 — "cannot pull with rebase: You have unstaged changes")
+# 변경은 버리지 않고 stash에 보관만 한다. pop하면 새 코드와 충돌할 수 있으니 복원은 수동으로.
+if ! git diff --quiet || ! git diff --cached --quiet; then
+    STASH_MSG="deploy-autostash $(TZ="Asia/Seoul" date "+%Y-%m-%d %H:%M") $(git rev-parse --short HEAD)"
+    CHANGED_FILES=$(git diff --name-only HEAD | tr '\n' ' ')
+    git stash push -m "$STASH_MSG"
+    echo "    ⚠ 커밋되지 않은 변경을 stash에 보관: ${CHANGED_FILES}"
+    echo "    확인: git stash list / git stash show -p stash@{0}"
+    bash "$TELEGRAM_SCRIPT" "⚠️ <b>Orange Story 배포: 서버 변경 사항 stash</b>
+• 파일: ${CHANGED_FILES}
+• stash: ${STASH_MSG}
+• 확인: git stash show -p stash@{0}" 2>/dev/null || true
+fi
 git pull --rebase origin main
 
 # ── Step 2: 의존성 설치 ───────────────────────────────────────────────
