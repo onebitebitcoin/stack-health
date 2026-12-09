@@ -65,8 +65,21 @@ def _current_btc_price_krw() -> int | None:
         return None
 
 
-_connect_args = {"check_same_thread": False} if "sqlite" in DATABASE_URL else {}
-_engine = create_engine(DATABASE_URL, connect_args=_connect_args)
+def _make_engine(url: str):
+    """워커용 DB 엔진을 만든다.
+
+    워커 프로세스는 잡 사이에 몇 시간씩 쉬는데, 그동안 PostgreSQL이 재시작되면
+    (예: unattended-upgrade 의 postgresql 패키지 업데이트) 풀에 남은 연결이 죽는다.
+    pool_pre_ping 이 없으면 다음 잡의 db_save 가 그 죽은 연결로 INSERT 를 보내
+    "SSL connection has been closed unexpectedly" 로 업로드가 최종 실패한다
+    (2026-12-09 장애). 백엔드(app/database.py)와 같은 옵션을 쓴다.
+    """
+    if "sqlite" in url:
+        return create_engine(url, connect_args={"check_same_thread": False}, pool_pre_ping=True)
+    return create_engine(url, pool_pre_ping=True, pool_recycle=1800)
+
+
+_engine = _make_engine(DATABASE_URL)
 SessionLocal = sessionmaker(bind=_engine)
 
 
