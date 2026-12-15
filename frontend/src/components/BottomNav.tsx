@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { Bell, CalendarCheck, Clapperboard, Plus, UserCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
+import { CHECK_IN_PATH } from '../pages/attendance/paths'
 import { useUiStore } from '../store/ui'
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications'
 
@@ -16,7 +17,7 @@ export default function BottomNav() {
 
   function handleUpload() {
     if (token) {
-      navigate('/upload')
+      navigate(CHECK_IN_PATH)
     } else {
       navigate('/login')
     }
@@ -40,7 +41,7 @@ export default function BottomNav() {
           <span>{t('nav.videos')}</span>
         </NavLink>
 
-        {/* FAB — 업로드 */}
+        {/* FAB — 오늘의 출석 등록 */}
         <div className="relative flex flex-col items-center">
           <button
             onClick={handleUpload}

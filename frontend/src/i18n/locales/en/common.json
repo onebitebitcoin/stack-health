@@ -26,11 +26,11 @@
   "unknownError": "An unknown error occurred",
   "nav": {
     "attendance": "Check-in",
-    "videos": "Videos",
+    "videos": "Proofs",
     "feed": "Feed",
-    "upload": "Upload",
+    "upload": "Check in",
     "profile": "Profile",
-    "uploadAria": "Upload today's moment",
+    "uploadAria": "Check in today",
     "notifications": "Notifications",
     "unreadAria": "{{count}} unread notifications"
   },

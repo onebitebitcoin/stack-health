@@ -26,11 +26,11 @@
   "unknownError": "알 수 없는 오류가 발생했습니다",
   "nav": {
     "attendance": "출석",
-    "videos": "인증 영상",
+    "videos": "인증",
     "feed": "피드",
-    "upload": "업로드",
+    "upload": "출석하기",
     "profile": "프로필",
-    "uploadAria": "오늘 하루 올리기",
+    "uploadAria": "오늘의 출석 등록",
     "notifications": "알림",
     "unreadAria": "읽지 않은 알림 {{count}}개"
   },

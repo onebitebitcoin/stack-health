@@ -2,6 +2,7 @@ import { NavLink, useNavigate } from 'react-router-dom'
 import { CalendarCheck, Clapperboard, Plus, UserCircle, Bell } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
+import { CHECK_IN_PATH } from '../pages/attendance/paths'
 import LogoMark from './LogoMark'
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications'
 
@@ -12,7 +13,7 @@ export default function SideNav() {
   const unreadCount = useUnreadNotifications()
 
   function handleUpload() {
-    navigate(token ? '/upload' : '/login')
+    navigate(token ? CHECK_IN_PATH : '/login')
   }
 
   const navItem = ({ isActive }: { isActive: boolean }) =>

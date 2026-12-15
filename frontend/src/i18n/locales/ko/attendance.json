@@ -29,7 +29,6 @@
   "submitUpdate": "출석 내용 저장",
   "submitPick": "활동을 골라 주세요",
   "submitting": "저장 중…",
-  "cancelEdit": "취소",
   "checkInSuccess": "출석했어요. 오렌지 +1",
   "checkInUpdated": "출석 내용을 바꿨어요",
   "checkInFailed": "출석하지 못했어요. 잠시 후 다시 시도해 주세요",
@@ -58,5 +57,8 @@
   "retry": "다시 시도",
   "loginTitle": "로그인하고 오늘 출석하기",
   "loginSubtitle": "출석하면 오렌지 1개, 영상·사진으로 인증하면 1개 더 받아요.",
-  "loginCta": "로그인"
+  "loginCta": "로그인",
+  "todoTitle": "오늘 아직 출석 전이에요",
+  "todoCta": "오늘 출석하기",
+  "back": "뒤로"
 }

@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { MemoryRouter } from 'react-router-dom'
-import toast from 'react-hot-toast'
 import AttendanceHomePage from './AttendanceHomePage'
 import type { AttendanceToday } from '../../api/types'
 
@@ -87,54 +86,19 @@ afterEach(() => {
 })
 
 describe('AttendanceHomePage', () => {
-  it('활동을 고르기 전에는 출석 버튼이 비활성이다', async () => {
+  it('출석 전이면 입력 폼 대신 출석 등록 화면으로 가는 버튼을 보여 준다', async () => {
     mockApi(BASE)
     renderPage()
-    const submit = await screen.findByRole('button', { name: '활동을 골라 주세요' })
-    expect(submit).toBeDisabled()
-
-    await userEvent.click(screen.getByRole('button', { name: /^독서/ }))
-    expect(screen.getByRole('button', { name: '출석 완료' })).toBeEnabled()
+    expect(await screen.findByRole('link', { name: '오늘 출석하기' })).toHaveAttribute('href', '/check-in')
+    expect(screen.queryByRole('button', { name: /^독서/ })).not.toBeInTheDocument()
   })
 
-  it('출석에 성공하면 성공 메시지와 완료 배너를 보여 준다', async () => {
-    mockApi(BASE)
-    mockClient.post.mockResolvedValue({
-      data: { data: { ...BASE, checked_in: true, activities: ['운동'], memo: '5km', oranges_today: 1, streak: 1 } },
-    })
-    renderPage()
-    await userEvent.click(await screen.findByRole('button', { name: /^운동/ }))
-    await userEvent.type(screen.getByLabelText(/조금 더 자세히/), '5km')
-    await userEvent.click(screen.getByRole('button', { name: '출석 완료' }))
-
-    await waitFor(() => expect(toast.success).toHaveBeenCalledWith('출석했어요. 오렌지 +1'))
-    expect(mockClient.post).toHaveBeenCalledWith('/attendance/me', { activities: ['운동'], memo: '5km' })
-    expect(await screen.findByText('오늘 출석 완료')).toBeInTheDocument()
-    expect(screen.getByText('운동 · 오늘 오렌지 1개')).toBeInTheDocument()
-  })
-
-  it('출석에 실패하면 실패 메시지를 보여 주고 입력을 유지한다', async () => {
-    mockApi(BASE)
-    mockClient.post.mockRejectedValue(new Error('network'))
-    renderPage()
-    await userEvent.click(await screen.findByRole('button', { name: /^공부/ }))
-    await userEvent.click(screen.getByRole('button', { name: '출석 완료' }))
-
-    await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1))
-    expect(toast.success).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /^공부/ })).toHaveAttribute('aria-pressed', 'true')
-  })
-
-  it('인증 오렌지를 받기 전에는 추가 안내, 받은 뒤에는 받음 배지를 보여 준다', async () => {
+  it('출석했으면 완료 배너와 수정 링크만 보여 주고, 영상·사진 올리기 줄은 없다', async () => {
     mockApi({ ...BASE, checked_in: true, activities: ['독서'], oranges_today: 1 })
-    const { unmount } = renderPage()
-    expect(await screen.findByRole('button', { name: /영상·사진으로 인증하고 오렌지 더 받기/ })).toBeInTheDocument()
-    unmount()
-
-    mockApi({ ...BASE, checked_in: true, activities: ['독서'], has_proof: true, oranges_today: 2 })
     renderPage()
-    expect(await screen.findByText('오늘 오렌지 받음')).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: /영상·사진으로 인증하고 오렌지 더 받기/ })).not.toBeInTheDocument()
+    expect(await screen.findByText('오늘 출석 완료')).toBeInTheDocument()
+    expect(screen.getByRole('link', { name: '수정' })).toHaveAttribute('href', '/check-in')
+    expect(screen.queryByRole('button', { name: /영상·사진/ })).not.toBeInTheDocument()
   })
 
   it('달력은 내가 출석한 날에만 오렌지를 달고, 날짜를 누르면 그날 기록을 보여 준다', async () => {

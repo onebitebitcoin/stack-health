@@ -74,7 +74,7 @@ bitcoiners/
 
 - **진입점**: `src/main.tsx` → `src/App.tsx` (React Router 라우팅 + RequireAuth)
 - **SPA 라우트 → 페이지** (`src/pages/`):
-  - `/` AttendanceHomePage(`pages/attendance/`), `/videos` FeedPage(쇼츠), `/upload` UploadPage(+`upload/Step*.tsx`), `/profile` ProfilePage
+  - `/` AttendanceHomePage(`pages/attendance/`), `/check-in` CheckInPage(하단 + 버튼, 오늘의 출석 등록·수정), `/videos` FeedPage(쇼츠, 메뉴 이름 "인증"), `/upload` UploadPage(+`upload/Step*.tsx`), `/profile` ProfilePage
   - `/login` LoginPage (`/login/lightning` `/login/email` `/login/register`)
   - `/survey/:slug` SurveyPage (공개 익명 설문, 비로그인 접근)
   - `/admin/surveys` AdminSurveysListPage / `/admin/surveys/new` & `/:id/edit` AdminSurveyEditorPage / `/:id/responses` AdminSurveyResponsesPage

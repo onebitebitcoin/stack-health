@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ShieldCheck, Settings, Share2, Bell,
-  Flame, Heart, Eye, MessageCircle, ArrowLeft, Trash2, Pencil,
+ Heart, Eye, MessageCircle, ArrowLeft, Trash2, Pencil,
   Globe, Lock,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -12,7 +12,7 @@ import { useAuthStore } from '../store/auth'
 import { shareProfileLink } from '../lib/share'
 import { useUnreadNotifications } from '../hooks/useUnreadNotifications'
 import { useDeletePost } from '../hooks/useDeletePost'
-import type { MyStats, HistoryResponse, HistoryWorkoutPost, PostVisibility } from '../api/types'
+import type { MyStats, HistoryWorkoutPost, PostVisibility } from '../api/types'
 import client from '../api/client'
 import { getApiErrorMessage } from '../api/errors'
 import LoadingScreen from '../components/LoadingScreen'
@@ -26,10 +26,6 @@ export default function ProfilePage() {
   const navigate = useNavigate()
   const unreadCount = useUnreadNotifications()
 
-  const now = new Date()
-  // 연속 일수·이달 출석 일수 카드에 쓰는 이번 달 기록만 받는다.
-  const year = now.getFullYear()
-  const month = now.getMonth() + 1
   const queryClient = useQueryClient()
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedPosts, setSelectedPosts] = useState<HistoryWorkoutPost[]>([])
@@ -133,15 +129,6 @@ export default function ProfilePage() {
 
   const deleteMutation = useDeletePost()
 
-  const { data: historyData } = useQuery<HistoryResponse>({
-    queryKey: ['history', year, month],
-    queryFn: async () => {
-      const res = await client.get('/history', { params: { year, month } })
-      return res.data.data
-    },
-    enabled: !!user,
-  })
-
   function closeModal() {
     setSelectedDate(null)
     setSelectedPosts([])
@@ -155,8 +142,6 @@ export default function ProfilePage() {
     setVideoIdx(startIdx)
   }
 
-  const streak = historyData?.streak ?? 0
-  const totalWorkoutDays = historyData?.total_days ?? 0
 
   if (isLoading) return <LoadingScreen />
 
@@ -217,20 +202,6 @@ export default function ProfilePage() {
       )}
 
       <OrangeTreeCard />
-
-      <div className="bracket-card mx-4 mb-4 rounded-card bg-theme-surface px-4 py-3">
-        <div className="flex items-center gap-4 py-1">
-          <div className="flex items-center gap-2 text-accent-text">
-            <Flame size={20} strokeWidth={2} />
-            <span className="text-display font-display leading-none">{streak}</span>
-            <span className="text-body font-medium text-theme-primary">{t('streakDays')}</span>
-          </div>
-          <div className="h-4 w-px bg-theme-border" />
-          <div className="text-body text-theme-muted">
-            {t('thisMonthWorkout')} <span className="font-semibold text-theme-primary">{t('workoutDays', { count: totalWorkoutDays })}</span>
-          </div>
-        </div>
-      </div>
 
       <div className="mb-6">
         <div className="flex items-center justify-between mb-3 px-4">

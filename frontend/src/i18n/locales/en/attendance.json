@@ -29,7 +29,6 @@
   "submitUpdate": "Save check-in",
   "submitPick": "Pick an activity",
   "submitting": "Saving…",
-  "cancelEdit": "Cancel",
   "checkInSuccess": "Checked in. +1 orange",
   "checkInUpdated": "Check-in updated",
   "checkInFailed": "Couldn't check in. Please try again shortly",
@@ -58,5 +57,8 @@
   "retry": "Retry",
   "loginTitle": "Log in to check in today",
   "loginSubtitle": "Check in for 1 orange, prove it with a video or photo for 1 more.",
-  "loginCta": "Log in"
+  "loginCta": "Log in",
+  "todoTitle": "You haven't checked in today",
+  "todoCta": "Check in today",
+  "back": "Back"
 }

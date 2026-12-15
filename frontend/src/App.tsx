@@ -14,6 +14,7 @@ import { isFlutterWebView } from './lib/platform'
 // 초기 번들에 포함 (첫 화면 + 자주 방문하는 페이지)
 import FeedPage from './pages/FeedPage'
 import AttendanceHomePage from './pages/attendance/AttendanceHomePage'
+import CheckInPage from './pages/attendance/CheckInPage'
 import LoginPage from './pages/LoginPage'
 import UserProfilePage from './pages/UserProfilePage'
 
@@ -140,6 +141,7 @@ function Layout() {
         <Route path="/login/email" element={<EmailLoginPage />} />
         <Route path="/login/register" element={<RegisterPage />} />
         <Route path="/" element={<AttendanceHomePage />} />
+        <Route path="/check-in" element={<RequireAuth><CheckInPage /></RequireAuth>} />
         <Route path="/videos" element={<FeedPage />} />
         <Route path="/upload" element={<RequireAuth><UploadPage /></RequireAuth>} />
         {/* 챌린지 기능은 없어졌다. 예전 링크는 출석 홈으로 보낸다 */}
