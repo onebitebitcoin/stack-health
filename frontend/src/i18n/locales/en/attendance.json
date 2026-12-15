@@ -40,12 +40,10 @@
   "calendarTitle": "{{month}}/{{year}}",
   "myDays": "You: {{count}} days",
   "legendMine": "Your check-in",
-  "legendCount": "Number under a date = people who checked in",
-  "countPeople": "{{count}}",
   "prevMonth": "Previous month",
   "nextMonth": "Next month",
-  "dayAria": "{{month}}/{{day}}, {{count}} checked in",
-  "dayAriaMine": "{{month}}/{{day}}, {{count}} checked in, including you",
+  "dayAria": "{{month}}/{{day}}",
+  "dayAriaMine": "{{month}}/{{day}}, you checked in",
   "weekdays": ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
   "dayTitleToday": "Today's check-ins",
   "dayTitle": "Check-ins on {{month}}/{{day}}",
@@ -58,7 +56,5 @@
   "retry": "Retry",
   "loginTitle": "Log in to check in today",
   "loginSubtitle": "Check in for 1 orange, prove it with a video or photo for 1 more.",
-  "loginCta": "Log in",
-  "filterAll": "All",
-  "filterAria": "Filter videos by activity"
+  "loginCta": "Log in"
 }

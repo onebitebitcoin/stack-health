@@ -137,7 +137,7 @@ describe('AttendanceHomePage', () => {
     await waitFor(() => expect(within(calendar).getAllByTestId('calendar-orange')).toHaveLength(1))
     expect(await screen.findByText('runner-2026-12-15')).toBeInTheDocument()
 
-    await userEvent.click(within(calendar).getByRole('button', { name: /12월 14일, 3명 출석, 나도 출석/ }))
+    await userEvent.click(within(calendar).getByRole('button', { name: /12월 14일, 나도 출석/ }))
     expect(await screen.findByText('12월 14일 출석 기록')).toBeInTheDocument()
     expect(await screen.findByText('runner-2026-12-14')).toBeInTheDocument()
   })

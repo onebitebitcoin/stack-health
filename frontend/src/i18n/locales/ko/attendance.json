@@ -40,12 +40,10 @@
   "calendarTitle": "{{year}}년 {{month}}월",
   "myDays": "나 {{count}}일 출석",
   "legendMine": "내 출석",
-  "legendCount": "날짜 아래 숫자 = 그날 출석한 사람",
-  "countPeople": "{{count}}명",
   "prevMonth": "이전 달",
   "nextMonth": "다음 달",
-  "dayAria": "{{month}}월 {{day}}일, {{count}}명 출석",
-  "dayAriaMine": "{{month}}월 {{day}}일, {{count}}명 출석, 나도 출석",
+  "dayAria": "{{month}}월 {{day}}일",
+  "dayAriaMine": "{{month}}월 {{day}}일, 나도 출석",
   "weekdays": ["월", "화", "수", "목", "금", "토", "일"],
   "dayTitleToday": "오늘 출석 기록",
   "dayTitle": "{{month}}월 {{day}}일 출석 기록",
@@ -58,7 +56,5 @@
   "retry": "다시 시도",
   "loginTitle": "로그인하고 오늘 출석하기",
   "loginSubtitle": "출석하면 오렌지 1개, 영상·사진으로 인증하면 1개 더 받아요.",
-  "loginCta": "로그인",
-  "filterAll": "전체",
-  "filterAria": "활동으로 영상 거르기"
+  "loginCta": "로그인"
 }

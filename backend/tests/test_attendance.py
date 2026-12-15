@@ -237,7 +237,7 @@ def test_api_calendar_and_day(client: TestClient) -> None:
 
 
 @patch("app.routes.videos.r2_service.get_cdn_url", return_value="https://cdn.example.com/v.mp4")
-def test_api_upload_links_attendance_and_feed_filter(mock_cdn, client: TestClient) -> None:
+def test_api_upload_links_attendance(mock_cdn, client: TestClient) -> None:
     token, uid = _register(client)
     client.post("/api/v1/attendance/me", json={"activities": ["운동"]}, headers=_auth(token))
     res = client.post(
@@ -249,7 +249,3 @@ def test_api_upload_links_attendance_and_feed_filter(mock_cdn, client: TestClien
     today = client.get("/api/v1/attendance/me/today", headers=_auth(token)).json()["data"]
     assert today["has_proof"] and today["oranges_today"] == 2
 
-    hit = client.get("/api/v1/feed?activity=운동").json()["data"]["posts"]
-    miss = client.get("/api/v1/feed?activity=독서").json()["data"]["posts"]
-    assert len(hit) == 1 and miss == []
-    assert client.get("/api/v1/feed?activity=수영").status_code == 400

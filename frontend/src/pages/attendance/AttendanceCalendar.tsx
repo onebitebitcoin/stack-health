@@ -61,7 +61,6 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
           <img src="/favicon.svg" alt="" width={14} height={14} />
           {t('legendMine')}
         </span>
-        <span>{t('legendCount')}</span>
       </div>
 
       {query.isError ? (
@@ -80,7 +79,6 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
             const info = byDay.get(iso)
             const future = iso > today
             const selected = iso === selectedDay
-            const count = info?.count ?? 0
             return (
               <button
                 key={iso}
@@ -88,8 +86,8 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
                 disabled={future}
                 onClick={() => onSelectDay(iso)}
                 aria-pressed={selected}
-                aria-label={t(info?.mine ? 'dayAriaMine' : 'dayAria', { month: mon, day: d, count })}
-                className={`flex h-[66px] flex-col items-center justify-center gap-1 rounded-[10px] ${selected ? 'bg-theme-surface2' : ''}`}
+                aria-label={t(info?.mine ? 'dayAriaMine' : 'dayAria', { month: mon, day: d })}
+                className={`flex h-[52px] flex-col items-center justify-center gap-1 rounded-[10px] ${selected ? 'bg-theme-surface2' : ''}`}
               >
                 <span
                   className={`flex h-[18px] min-w-[22px] items-center justify-center rounded-pill px-1 text-label font-semibold ${
@@ -104,9 +102,6 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
                   ) : !future ? (
                     <span className="h-1.5 w-1.5 rounded-pill bg-theme-border" />
                   ) : null}
-                </span>
-                <span className={`text-eyebrow tracking-normal tabular-nums ${selected ? 'text-accent-text' : 'text-theme-muted'}`}>
-                  {future || count === 0 ? '' : t('countPeople', { count })}
                 </span>
               </button>
             )

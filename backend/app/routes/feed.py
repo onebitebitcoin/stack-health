@@ -6,7 +6,6 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
-from app.models.attendance import Attendance
 from app.models.comment import Comment
 from app.models.post import Post
 from app.models.post_like import PostLike
@@ -15,9 +14,7 @@ from app.models.user import User
 from app.models.video import Video
 from app.routes.auth import get_current_user, get_optional_user
 from app.schemas.video import PostSchema
-from app.services.attendance import ACTIVITIES
 from app.services.error_codes import (
-    E_ATTENDANCE_INVALID,
     E_POST_NOT_FOUND,
     api_error,
 )
@@ -68,7 +65,6 @@ def _post_to_schema(
 def get_feed(
     cursor: int | None = None,
     limit: int = 10,
-    activity: str | None = None,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
 ) -> dict:
@@ -83,13 +79,6 @@ def get_feed(
         .options(selectinload(Post.video), selectinload(Post.user))
         .order_by(order_key.desc(), Post.id.desc())
     )
-    if activity:
-        # 출석 활동은 JSON 배열 문자열이라 따옴표째로 찾는다 ("일상"이 "일"에 걸리지 않게).
-        if activity not in ACTIVITIES:
-            raise api_error(400, E_ATTENDANCE_INVALID, f"알 수 없는 활동입니다: {activity}")
-        query = query.join(Attendance, Attendance.id == Post.attendance_id).filter(
-            Attendance.activities.contains(f'"{activity}"')
-        )
     if cursor is not None:
         # 커서는 직전 페이지의 마지막 post_id 그대로다(프론트 계약 변경 없음).
         # 정렬 키가 시각이라 같은 시각에 걸친 게시물이 잘리거나 겹치지 않도록
