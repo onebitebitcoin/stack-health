@@ -40,7 +40,7 @@ export default function AttendanceHomePage() {
       toast.success(status?.checked_in ? t('checkInUpdated') : t('checkInSuccess'))
       queryClient.setQueryData(attendanceKeys.today, data)
       queryClient.invalidateQueries({ queryKey: ['attendance', 'calendar'] })
-      queryClient.invalidateQueries({ queryKey: attendanceKeys.day(data.day) })
+      queryClient.invalidateQueries({ queryKey: ['attendance', 'day', data.day] })
       setEditing(false)
       setSelectedDay(data.day)
       setMonth(data.day.slice(0, 7))

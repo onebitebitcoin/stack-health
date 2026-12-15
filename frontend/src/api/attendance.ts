@@ -3,8 +3,9 @@ import type { AttendanceCalendar, AttendanceDay, AttendanceToday } from './types
 
 export const attendanceKeys = {
   today: ['attendance', 'today'] as const,
-  calendar: (month: string) => ['attendance', 'calendar', month] as const,
-  day: (day: string) => ['attendance', 'day', day] as const,
+  // 응답에 '내 출석' 여부가 들어 있어서, 로그인한 사람이 바뀌면 다른 캐시를 써야 한다
+  calendar: (month: string, userId: number | null) => ['attendance', 'calendar', month, userId ?? 'anon'] as const,
+  day: (day: string, userId: number | null) => ['attendance', 'day', day, userId ?? 'anon'] as const,
 }
 
 export async function fetchToday(): Promise<AttendanceToday> {

@@ -3,6 +3,7 @@ import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { attendanceKeys, fetchDay } from '../../api/attendance'
 import UserAvatar from '../../components/UserAvatar'
+import { useAuthStore } from '../../store/auth'
 import { ACTIVITY_LABEL_KEYS, type Activity } from '../../constants/activity'
 
 const PAGE_SIZE = 5
@@ -16,8 +17,9 @@ interface Props {
 // 그날 출석한 사람들. 내 기록이 맨 위에 오고, 나머지는 "외 N명 더 보기"로 더 불러온다.
 export default function DayRecordList({ day, today }: Props) {
   const { t } = useTranslation('attendance')
+  const userId = useAuthStore((s) => s.user?.id ?? null)
   const query = useInfiniteQuery({
-    queryKey: attendanceKeys.day(day),
+    queryKey: attendanceKeys.day(day, userId),
     queryFn: ({ pageParam }) => fetchDay(day, pageParam, PAGE_SIZE),
     initialPageParam: 0,
     getNextPageParam: (last) => last.next_offset ?? undefined,

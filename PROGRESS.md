@@ -9,7 +9,10 @@
   - 주의: 기존 alembic 체인은 SQLite에서 처음부터 돌지 않는다(ALTER COLUMN TYPE). Phase 4는 create_all + stamp 로 시작
 - [x] Phase 2: 백엔드 수확·배분 제거 (harvest_* 테이블·모델은 남김, DROP 은 다음 배포 contract)
 - [x] Phase 3: 프론트엔드 출석 홈(/)·인증 영상(/videos, 활동 필터)·하단 메뉴·오렌지 카드, 수확 UI 제거
-## 현재 진행 중
-- [ ] Phase 4: 운영 데이터 로컬 복사 + Tailscale 미리보기 (http://100.76.163.73:47813)
+- [x] Phase 4: 운영 데이터 로컬 복사 + Tailscale 미리보기 (http://100.76.163.73:47813)
+  - 스냅숏: output/prod-snapshot-20261215 (사용자·영상·게시물·팔로우 전체, 댓글·좋아요·알림 12월), 이전 DB 는 output/dev.db.bak-20261215
+  - 백필 결과: 출석 950행 = (작성자, 한국 날짜) 950쌍, 108명 전원 오렌지 = 업로드 일수 × 2, 12월 달력 인원 일치
+- [x] 추가 요청: 챌린지 기능 제거 (테이블은 다음 배포 contract 에서 DROP), 로컬 미리보기 자동 관리자 로그인
+## 다음 배포 때 할 일
+- contract 마이그레이션: harvest_*, challenges, challenge_participations, posts.challenge_id DROP
 
-- Phase 4 추가 요청: 로컬 미리보기는 로그인 없이 항상 admin 으로 들어간다 (SQLite + 개발 환경변수일 때만)

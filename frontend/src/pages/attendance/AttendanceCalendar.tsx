@@ -2,6 +2,7 @@ import { useQuery } from '@tanstack/react-query'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { attendanceKeys, fetchCalendar } from '../../api/attendance'
+import { useAuthStore } from '../../store/auth'
 import { getDaysInMonth, getFirstDayIndex, pad2 } from '../../utils/calendar'
 import { shiftMonth } from './dates'
 
@@ -18,7 +19,8 @@ interface Props {
 // 날짜 아래 숫자는 그날 출석한 사람 수(나 포함), 내가 출석한 날은 오렌지가 달린다. 주는 월요일에 시작한다.
 export default function AttendanceCalendar({ month, today, selectedDay, onMonthChange, onSelectDay }: Props) {
   const { t } = useTranslation('attendance')
-  const query = useQuery({ queryKey: attendanceKeys.calendar(month), queryFn: () => fetchCalendar(month) })
+  const userId = useAuthStore((s) => s.user?.id ?? null)
+  const query = useQuery({ queryKey: attendanceKeys.calendar(month, userId), queryFn: () => fetchCalendar(month) })
   const [year, mon] = month.split('-').map(Number)
   const byDay = new Map((query.data?.days ?? []).map((d) => [d.day, d]))
   const myCount = (query.data?.days ?? []).filter((d) => d.mine).length
