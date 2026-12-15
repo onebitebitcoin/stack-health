@@ -59,7 +59,7 @@ describe('CheckInPage', () => {
     renderPage()
     expect(await screen.findByRole('button', { name: '활동을 골라 주세요' })).toBeDisabled()
 
-    await userEvent.click(screen.getByRole('button', { name: /^독서/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /^독서/ }))
     expect(screen.getByRole('button', { name: '출석 완료' })).toBeEnabled()
   })
 
@@ -67,7 +67,7 @@ describe('CheckInPage', () => {
     mockToday(BASE)
     mockClient.post.mockResolvedValue({ data: { data: { ...BASE, checked_in: true, activities: ['운동'], memo: '5km', oranges_today: 1 } } })
     renderPage()
-    await userEvent.click(await screen.findByRole('button', { name: /^운동/ }))
+    await userEvent.click(await screen.findByRole('radio', { name: /^운동/ }))
     await userEvent.type(screen.getByLabelText(/조금 더 자세히/), '5km')
     await userEvent.click(screen.getByRole('button', { name: '출석 완료' }))
 
@@ -76,22 +76,41 @@ describe('CheckInPage', () => {
     expect(await screen.findByText('출석 홈')).toBeInTheDocument()
   })
 
+  it('활동은 하나만 고를 수 있어 다른 활동을 누르면 앞의 선택이 풀린다', async () => {
+    mockToday(BASE)
+    mockClient.post.mockResolvedValue({ data: { data: { ...BASE, checked_in: true, activities: ['운동'], oranges_today: 1 } } })
+    renderPage()
+    await userEvent.click(await screen.findByRole('radio', { name: /^독서/ }))
+    await userEvent.click(screen.getByRole('radio', { name: /^운동/ }))
+    expect(screen.getByRole('radio', { name: /^독서/ })).toHaveAttribute('aria-checked', 'false')
+    expect(screen.getByRole('radio', { name: /^운동/ })).toHaveAttribute('aria-checked', 'true')
+    await userEvent.click(screen.getByRole('button', { name: '출석 완료' }))
+    expect(mockClient.post).toHaveBeenCalledWith('/attendance/me', { activities: ['운동'], memo: '' })
+  })
+
+  it('예전에 여러 활동으로 출석했으면 첫 번째 활동만 선택된 채로 열린다', async () => {
+    mockToday({ ...BASE, checked_in: true, activities: ['독서', '운동'], oranges_today: 1 })
+    renderPage()
+    expect(await screen.findByRole('radio', { name: /^독서/ })).toHaveAttribute('aria-checked', 'true')
+    expect(screen.getByRole('radio', { name: /^운동/ })).toHaveAttribute('aria-checked', 'false')
+  })
+
   it('출석에 실패하면 실패 메시지를 보여 주고 입력을 유지한다', async () => {
     mockToday(BASE)
     mockClient.post.mockRejectedValue(new Error('network'))
     renderPage()
-    await userEvent.click(await screen.findByRole('button', { name: /^공부/ }))
+    await userEvent.click(await screen.findByRole('radio', { name: /^공부/ }))
     await userEvent.click(screen.getByRole('button', { name: '출석 완료' }))
 
     await waitFor(() => expect(toast.error).toHaveBeenCalledTimes(1))
     expect(toast.success).not.toHaveBeenCalled()
-    expect(screen.getByRole('button', { name: /^공부/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(screen.getByRole('radio', { name: /^공부/ })).toHaveAttribute('aria-checked', 'true')
   })
 
   it('이미 출석했으면 내용을 채워 둔 수정 화면이 된다', async () => {
     mockToday({ ...BASE, checked_in: true, activities: ['독서'], memo: '책 30쪽', oranges_today: 1 })
     renderPage()
-    expect(await screen.findByRole('button', { name: /^독서/ })).toHaveAttribute('aria-pressed', 'true')
+    expect(await screen.findByRole('radio', { name: /^독서/ })).toHaveAttribute('aria-checked', 'true')
     expect(screen.getByLabelText(/조금 더 자세히/)).toHaveValue('책 30쪽')
     expect(screen.getByRole('button', { name: '출석 내용 저장' })).toBeEnabled()
   })
@@ -111,7 +130,7 @@ describe('CheckInPage', () => {
     mockToday(BASE)
     mockClient.post.mockResolvedValue({ data: { data: { ...BASE, checked_in: true, activities: ['독서'], oranges_today: 1 } } })
     renderPage()
-    await userEvent.click(await screen.findByRole('button', { name: /^독서/ }))
+    await userEvent.click(await screen.findByRole('radio', { name: /^독서/ }))
     await userEvent.click(screen.getByRole('button', { name: /영상·사진으로 인증하고 오렌지 더 받기/ }))
 
     expect(await screen.findByText('업로드 화면')).toBeInTheDocument()

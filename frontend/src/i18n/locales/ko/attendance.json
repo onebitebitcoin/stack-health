@@ -15,7 +15,7 @@
   },
   "eyebrow": "{{date}} · 오늘의 출석",
   "title": "오늘 무엇을 했나요?",
-  "subtitle": "하나 이상 고르면 출석이 됩니다.",
+  "subtitle": "하나를 고르면 출석이 됩니다.",
   "activitiesLabel": "오늘 한 활동",
   "optional": "(선택)",
   "memoLabel": "조금 더 자세히",

@@ -15,7 +15,7 @@
   },
   "eyebrow": "{{date}} · Today's check-in",
   "title": "What did you do today?",
-  "subtitle": "Pick at least one to check in.",
+  "subtitle": "Pick one to check in.",
   "activitiesLabel": "Today's activities",
   "optional": "(optional)",
   "memoLabel": "Add a little detail",

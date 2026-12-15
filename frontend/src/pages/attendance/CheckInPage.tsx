@@ -30,7 +30,7 @@ export default function CheckInPage() {
 
   useEffect(() => {
     if (!status || prefilled) return
-    setPicked(status.activities)
+    setPicked(status.activities.slice(0, 1))
     setMemo(status.memo ?? '')
     setPrefilled(true)
   }, [status, prefilled])
@@ -46,8 +46,9 @@ export default function CheckInPage() {
     onError: (err) => toast.error(getApiErrorMessage(err, t('checkInFailed'))),
   })
 
-  function toggle(activity: Activity) {
-    setPicked((prev) => (prev.includes(activity) ? prev.filter((a) => a !== activity) : [...prev, activity]))
+  // 하나만 고른다. 예전에 여러 개 골라 둔 출석을 고치면 첫 번째 것이 선택된 채로 열린다.
+  function select(activity: Activity) {
+    setPicked([activity])
   }
 
   async function submit() {
@@ -103,7 +104,7 @@ export default function CheckInPage() {
               <p className="text-body text-theme-muted">{t('subtitle')}</p>
             </div>
 
-            <ActivityPicker selected={picked} onToggle={toggle} />
+            <ActivityPicker selected={picked[0] ?? null} onSelect={select} />
 
             <div className="flex flex-col gap-2">
               <label htmlFor="attendance-memo" className="text-label text-theme-primary">

@@ -1,4 +1,4 @@
-import { useId, type SVGProps } from 'react'
+import { useId, type ReactNode, type SVGProps } from 'react'
 
 interface LogoMarkProps extends SVGProps<SVGSVGElement> {
   size?: number
@@ -7,7 +7,14 @@ interface LogoMarkProps extends SVGProps<SVGSVGElement> {
    * 오렌지 타일처럼 밝은 배경 위에 얹을 때만 진초록(--leaf-deep)으로 낮춘다.
    */
   leafColor?: string
+  /**
+   * 열매에 뚫을 모양. 기본은 번개. 48×48 좌표계에 검은색으로 그린다(마스크라 검은 부분이 뚫린다).
+   * 출석 활동 아이콘(ActivityMark)이 같은 열매에 책·아령 같은 모양을 뚫을 때 쓴다.
+   */
+  cutout?: ReactNode
 }
+
+const BOLT = <path d="M27.6 17.6L18.9 28.8H23.6L20.6 38.6L29.6 26.6H24.7Z" fill="black" />
 
 /**
  * Coin Play 를 이어받은 오렌지 마크. 열매를 번개가 뚫고 배경이 비친다.
@@ -20,6 +27,7 @@ export default function LogoMark({
   size = 48,
   className = '',
   leafColor = 'var(--leaf)',
+  cutout = BOLT,
   ...props
 }: LogoMarkProps) {
   const baseId = useId()
@@ -45,7 +53,7 @@ export default function LogoMark({
         </clipPath>
         <mask id={maskId}>
           <rect width="48" height="48" fill="white" />
-          <path d="M27.6 17.6L18.9 28.8H23.6L20.6 38.6L29.6 26.6H24.7Z" fill="black" />
+          {cutout}
         </mask>
       </defs>
 
