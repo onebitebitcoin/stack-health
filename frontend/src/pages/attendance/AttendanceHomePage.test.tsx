@@ -36,7 +36,7 @@ function mockApi(today: AttendanceToday) {
     if (url === '/attendance/me/today') return Promise.resolve({ data: { data: today } })
     if (url === '/attendance/calendar') {
       return Promise.resolve({
-        data: { data: { month: '2026-12', today: '2026-12-15', days: [
+        data: { data: { days: [
           { day: '2026-12-14', count: 3, mine: true },
           { day: '2026-12-15', count: 2, mine: false },
         ] } },
@@ -45,14 +45,14 @@ function mockApi(today: AttendanceToday) {
     if (url.startsWith('/attendance/days/')) {
       const day = url.split('/').pop()
       return Promise.resolve({
-        data: { data: { day, total: 1, next_offset: null, records: [
+        data: { data: { total: 1, next_offset: null, records: [
           { user_id: 9, username: `runner-${day}`, avatar_url: null, profile_color: null, activities: ['운동'], memo: '5km', has_proof: true, is_me: false },
         ] } },
       })
     }
     if (url === '/history') {
       return Promise.resolve({
-        data: { data: { year: 2026, month: 12, workout_days: {
+        data: { data: { workout_days: {
           '2026-12-14': [{ id: 77, cdn_url: 'https://cdn.test/77.mp4', thumbnail_url: 'https://cdn.test/77.jpg', like_count: 0, view_count: 0, caption: null }],
         } } },
       })

@@ -56,7 +56,7 @@ def test_history_after_upload(client: TestClient) -> None:
     day_posts = data["workout_days"][today_str]
     assert len(day_posts) == 1
     assert "cdn_url" in day_posts[0]
-    assert "like_count" in day_posts[0]
+    assert set(day_posts[0]) == {"cdn_url", "thumbnail_url"}
 
 
 def test_history_multiple_uploads_same_day(client: TestClient) -> None:
@@ -73,14 +73,15 @@ def test_history_multiple_uploads_same_day(client: TestClient) -> None:
 
 
 def test_history_default_current_month(client: TestClient) -> None:
-    token, _ = _reg(client, "hu4@x.com", "huser4")
+    # 달을 주지 않으면 이번 달(한국 날짜)을 돌려준다: 오늘 올린 영상이 들어 있어야 한다.
+    from zoneinfo import ZoneInfo
+    token, user = _reg(client, "hu4@x.com", "huser4")
+    _upload(client, token, user["id"])
     res = client.get("/api/v1/history", headers=_auth(token))
     assert res.status_code == 200
     data = res.json()["data"]
-    from zoneinfo import ZoneInfo
-    now_kst = _now_utc().astimezone(ZoneInfo(TZ))
-    assert data["year"] == now_kst.year
-    assert data["month"] == now_kst.month
+    assert set(data) == {"workout_days"}
+    assert _now_utc().astimezone(ZoneInfo(TZ)).strftime("%Y-%m-%d") in data["workout_days"]
 
 
 def test_history_only_shows_own_posts(client: TestClient) -> None:

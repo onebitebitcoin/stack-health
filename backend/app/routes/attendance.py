@@ -84,8 +84,6 @@ def get_calendar(
     days = svc.month_calendar(db, year, mon, current_user.id if current_user else None)
     return {
         "data": {
-            "month": f"{year:04d}-{mon:02d}",
-            "today": svc.today_local(),
             "days": [CalendarDaySchema(day=d.day, count=d.count, mine=d.mine) for d in days],
         }
     }
@@ -108,7 +106,6 @@ def get_day(
     records, total = svc.day_records(db, target, current_user.id if current_user else None, limit, offset)
     return {
         "data": {
-            "day": target,
             "total": total,
             "records": [DayRecordSchema(**r.__dict__) for r in records],
             "next_offset": offset + len(records) if offset + len(records) < total else None,

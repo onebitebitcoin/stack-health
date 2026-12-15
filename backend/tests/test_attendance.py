@@ -220,9 +220,11 @@ def test_api_calendar_and_day(client: TestClient) -> None:
         client.post("/api/v1/attendance/me", json={"activities": ["공부"]}, headers=_auth(token))
     cal = client.get("/api/v1/attendance/calendar?month=2026-12", headers=_auth(token)).json()["data"]
     assert cal["days"] == [{"day": "2026-12-15", "count": 1, "mine": True}]
+    assert set(cal) == {"days"}
 
     day = client.get("/api/v1/attendance/days/2026-12-15", headers=_auth(token)).json()["data"]
     assert day["total"] == 1 and day["records"][0]["is_me"] and day["next_offset"] is None
+    assert set(day) == {"total", "records", "next_offset"}
 
     assert client.get("/api/v1/attendance/calendar?month=2026-13").status_code == 400
     assert client.get("/api/v1/attendance/days/15-12-2026").status_code == 400

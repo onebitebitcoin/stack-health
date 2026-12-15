@@ -39,7 +39,7 @@ describe('비로그인 피드 접근', () => {
   it('토큰 없이 / 에 들어오면 로그인으로 보내지 않고 출석 안내와 달력을 보여 준다', async () => {
     // Arrange
     mockClient.get.mockImplementation((url: string) => {
-      if (url === '/attendance/calendar') return Promise.resolve({ data: { data: { month: '2026-12', today: '2026-12-15', days: [] } } })
+      if (url === '/attendance/calendar') return Promise.resolve({ data: { data: { days: [] } } })
       if (url.startsWith('/attendance/days/')) return Promise.resolve({ data: { data: { day: '2026-12-15', total: 0, records: [], next_offset: null } } })
       return Promise.resolve({ data: { data: {} } })
     })

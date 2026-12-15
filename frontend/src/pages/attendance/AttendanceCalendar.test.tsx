@@ -21,11 +21,11 @@ describe('AttendanceCalendar', () => {
     let calendarCalls = 0
     mockClient.get.mockImplementation((url: string) => {
       if (url === '/history') {
-        return Promise.resolve({ data: { data: { year: 2026, month: 12, workout_days: {} } } })
+        return Promise.resolve({ data: { data: { workout_days: {} } } })
       }
       calendarCalls += 1
       const mine = calendarCalls > 1
-      return Promise.resolve({ data: { data: { month: '2026-12', today: '2026-12-15', days: [{ day: '2026-12-14', count: 3, mine }] } } })
+      return Promise.resolve({ data: { data: { days: [{ day: '2026-12-14', count: 3, mine }] } } })
     })
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(

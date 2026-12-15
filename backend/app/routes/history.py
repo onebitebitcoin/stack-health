@@ -58,19 +58,13 @@ def get_history(
         if pd.year == year and pd.month == month:
             workout_days[date_str].append(
                 {
-                    "id": post.id,
                     "cdn_url": post.video.cdn_url,
                     "thumbnail_url": post.thumbnail_url,
-                    "like_count": post.like_count,
-                    "view_count": post.view_count,
-                    "caption": post.caption,
                 }
             )
 
     return {
         "data": {
-            "year": year,
-            "month": month,
             "workout_days": dict(workout_days),
         }
     }

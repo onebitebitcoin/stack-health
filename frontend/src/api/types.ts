@@ -102,10 +102,14 @@ export interface HistoryWorkoutPost {
   subtitle_status?: string
 }
 
+/** `/history` 의 영상 한 건. 출석 달력 칸 썸네일만 그린다. */
+export interface HistoryDayVideo {
+  cdn_url: string
+  thumbnail_url: string | null
+}
+
 export interface HistoryResponse {
-  year: number
-  month: number
-  workout_days: Record<string, HistoryWorkoutPost[]>
+  workout_days: Record<string, HistoryDayVideo[]>
 }
 
 export interface PublicPost {
@@ -243,8 +247,6 @@ export interface AttendanceCalendarDay {
 }
 
 export interface AttendanceCalendar {
-  month: string
-  today: string
   days: AttendanceCalendarDay[]
 }
 
@@ -260,7 +262,6 @@ export interface AttendanceRecord {
 }
 
 export interface AttendanceDay {
-  day: string
   total: number
   records: AttendanceRecord[]
   next_offset: number | null

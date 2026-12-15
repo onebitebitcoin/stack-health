@@ -32,7 +32,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   localStorage.clear()
   useAuthStore.getState().logout()
-  mockClient.get.mockResolvedValue({ data: { data: { month: '2026-12', today: '2026-12-15', days: [], day: '2026-12-15', total: 0, records: [], next_offset: null } } })
+  mockClient.get.mockResolvedValue({ data: { data: { days: [], total: 0, records: [], next_offset: null } } })
 })
 
 afterEach(() => vi.unstubAllEnvs())
