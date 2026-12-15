@@ -7,6 +7,9 @@ import { initTheme } from './store/theme'
 import { useAuthStore } from './store/auth'
 import App from './App.tsx'
 import { removeBootSplash } from './utils/bootSplash'
+import { installStaleChunkReload } from './utils/staleChunkReload'
+
+installStaleChunkReload()
 
 const savedUser = useAuthStore.getState().user
 initTheme(savedUser?.app_settings?.theme as string | null)
