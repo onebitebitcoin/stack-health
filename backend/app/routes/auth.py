@@ -205,6 +205,30 @@ def refresh_token(req: RefreshRequest, db: Session = Depends(get_db)) -> dict:
     }
 
 
+def _dev_login_allowed() -> bool:
+    return settings.dev_auto_login and settings.database_url.startswith("sqlite")
+
+
+@router.post("/dev-login")
+def dev_login(db: Session = Depends(get_db)) -> dict:
+    """로컬 미리보기 전용 — 로그인 없이 첫 관리자 계정으로 들어간다.
+
+    DEV_AUTO_LOGIN 이 켜져 있고 DB 가 SQLite 일 때만 열린다. 그 밖에서는 없는 경로처럼 404.
+    """
+    if not _dev_login_allowed():
+        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Not Found")
+    user = db.query(User).filter(User.is_admin.is_(True)).order_by(User.id).first()
+    if user is None:
+        raise api_error(status.HTTP_404_NOT_FOUND, E_USER_NOT_FOUND, "관리자 계정이 없습니다")
+    return {
+        "data": TokenResponse(
+            access_token=create_access_token(user.id),
+            refresh_token=create_refresh_token(user.id),
+            user=UserSchema.model_validate(user),
+        )
+    }
+
+
 @router.get("/me")
 def get_me(current_user: User = Depends(get_current_user)) -> dict:
     return {"data": UserSchema.model_validate(current_user)}

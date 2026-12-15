@@ -48,6 +48,9 @@ class Settings(BaseSettings):
     frontend_url: str = "http://localhost:5173"
     environment: str = "development"
     port: int = 8000
+    # 로컬 미리보기 전용: 켜면 POST /auth/dev-login 이 첫 관리자 계정 토큰을 준다.
+    # 운영 DB(PostgreSQL)에서는 값과 무관하게 열리지 않는다 (routes/auth.py).
+    dev_auto_login: bool = False
 
     @property
     def lnurl_origin(self) -> str:
