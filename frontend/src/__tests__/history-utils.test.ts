@@ -14,15 +14,15 @@ describe('getDaysInMonth', () => {
 })
 
 describe('getFirstDayIndex', () => {
-  it('2025-01-01은 수요일 → index 2', () => expect(getFirstDayIndex(2025, 1)).toBe(2))
-  it('2025-04-01은 화요일 → index 1', () => expect(getFirstDayIndex(2025, 4)).toBe(1))
-  it('월요일(index 0) 계산이 올바르다', () => {
-    // 2026-06-01은 월요일
-    expect(getFirstDayIndex(2026, 6)).toBe(0)
-  })
-  it('일요일(index 6) 계산이 올바르다', () => {
+  it('2025-01-01은 수요일 → index 3', () => expect(getFirstDayIndex(2025, 1)).toBe(3))
+  it('2025-04-01은 화요일 → index 2', () => expect(getFirstDayIndex(2025, 4)).toBe(2))
+  it('달력이 일요일부터 시작하므로 일요일은 첫 칸(index 0)이다', () => {
     // 2025-06-01은 일요일
-    expect(getFirstDayIndex(2025, 6)).toBe(6)
+    expect(getFirstDayIndex(2025, 6)).toBe(0)
+  })
+  it('토요일은 마지막 칸(index 6)이다', () => {
+    // 2026-08-01은 토요일
+    expect(getFirstDayIndex(2026, 8)).toBe(6)
   })
 })
 

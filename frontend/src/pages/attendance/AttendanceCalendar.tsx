@@ -59,13 +59,7 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
         <span className="text-label text-theme-muted">{t('myDays', { count: myCount })}</span>
       </div>
 
-      <div className="flex flex-wrap gap-x-4 gap-y-1 text-label text-theme-muted">
-        <span className="inline-flex items-center gap-1">
-          <img src="/favicon.svg" alt="" width={14} height={14} />
-          {t('legendMine')}
-        </span>
-        <span>{t('legendCount')}</span>
-      </div>
+      <p className="text-label text-theme-muted">{t('statusTitle')}</p>
 
       {query.isError ? (
         <div role="alert" className="flex items-center justify-between rounded-card bg-theme-surface px-4 py-3 text-body text-theme-muted">

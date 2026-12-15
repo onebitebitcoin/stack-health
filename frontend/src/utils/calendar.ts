@@ -2,10 +2,9 @@ export function getDaysInMonth(year: number, month: number): number {
   return new Date(year, month, 0).getDate()
 }
 
-// Returns weekday index 0=Mon...6=Sun for the 1st of the month
+// 달력은 일요일부터 시작한다. 1일의 요일 칸 위치(0=일 … 6=토)
 export function getFirstDayIndex(year: number, month: number): number {
-  const day = new Date(year, month - 1, 1).getDay() // 0=Sun...6=Sat
-  return day === 0 ? 6 : day - 1
+  return new Date(year, month - 1, 1).getDay()
 }
 
 export function pad2(n: number): string {
