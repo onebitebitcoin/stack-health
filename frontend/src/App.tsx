@@ -1,6 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { useEffect, lazy, Suspense } from 'react'
-import { Toaster } from 'react-hot-toast'
+import toast, { Toaster } from 'react-hot-toast'
 import { useAuthStore } from './store/auth'
 import client from './api/client'
 import type { User } from './api/types'
@@ -70,6 +70,17 @@ function Layout() {
     if (ref) {
       try { localStorage.setItem('referral_code', ref) } catch { /* ignore */ }
     }
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
+
+  // 로컬 미리보기 빌드(VITE_DEV_AUTO_LOGIN=true)에서만: 로그인 없이 관리자로 들어간다.
+  // 서버도 SQLite + DEV_AUTO_LOGIN 일 때만 응답하므로 운영 빌드에서는 이 코드가 돌지 않는다.
+  useEffect(() => {
+    if (token || import.meta.env.VITE_DEV_AUTO_LOGIN !== 'true') return
+    client
+      .post<{ data: { access_token: string; refresh_token: string; user: User } }>('/auth/dev-login')
+      .then((res) => login(res.data.data.access_token, res.data.data.user, res.data.data.refresh_token))
+      .catch(() => toast.error('dev-login 실패: 서버에 DEV_AUTO_LOGIN 과 SQLite DB 가 설정됐는지 확인하세요'))
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
