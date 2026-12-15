@@ -105,7 +105,6 @@ export interface HistoryWorkoutPost {
 export interface HistoryResponse {
   year: number
   month: number
-  total_days: number
   workout_days: Record<string, HistoryWorkoutPost[]>
 }
 

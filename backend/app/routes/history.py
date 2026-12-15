@@ -71,7 +71,6 @@ def get_history(
         "data": {
             "year": year,
             "month": month,
-            "total_days": len(workout_days),
             "workout_days": dict(workout_days),
         }
     }

@@ -39,7 +39,7 @@ def test_history_empty_month(client: TestClient) -> None:
     assert res.status_code == 200
     data = res.json()["data"]
     assert "streak" not in data
-    assert data["total_days"] == 0
+    assert "total_days" not in data
     assert data["workout_days"] == {}
 
 
@@ -50,7 +50,7 @@ def test_history_after_upload(client: TestClient) -> None:
     now_kst = _now_utc().astimezone(ZoneInfo(TZ))
     res = client.get(f"/api/v1/history?year={now_kst.year}&month={now_kst.month}", headers=_auth(token))
     data = res.json()["data"]
-    assert data["total_days"] == 1
+    assert len(data["workout_days"]) == 1
     today_str = now_kst.strftime("%Y-%m-%d")
     assert today_str in data["workout_days"]
     day_posts = data["workout_days"][today_str]
@@ -67,7 +67,7 @@ def test_history_multiple_uploads_same_day(client: TestClient) -> None:
     now_kst = _now_utc().astimezone(ZoneInfo(TZ))
     res = client.get(f"/api/v1/history?year={now_kst.year}&month={now_kst.month}", headers=_auth(token))
     data = res.json()["data"]
-    assert data["total_days"] == 1
+    assert len(data["workout_days"]) == 1
     today_str = now_kst.strftime("%Y-%m-%d")
     assert len(data["workout_days"][today_str]) == 2
 
@@ -90,4 +90,4 @@ def test_history_only_shows_own_posts(client: TestClient) -> None:
     now = _now_utc()
     res = client.get(f"/api/v1/history?year={now.year}&month={now.month}", headers=_auth(token_a))
     data = res.json()["data"]
-    assert data["total_days"] == 0
+    assert len(data["workout_days"]) == 0

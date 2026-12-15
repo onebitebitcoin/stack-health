@@ -52,7 +52,7 @@ function mockApi(today: AttendanceToday) {
     }
     if (url === '/history') {
       return Promise.resolve({
-        data: { data: { year: 2026, month: 12, total_days: 1, workout_days: {
+        data: { data: { year: 2026, month: 12, workout_days: {
           '2026-12-14': [{ id: 77, cdn_url: 'https://cdn.test/77.mp4', thumbnail_url: 'https://cdn.test/77.jpg', like_count: 0, view_count: 0, caption: null }],
         } } },
       })
