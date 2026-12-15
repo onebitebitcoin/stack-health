@@ -2,7 +2,6 @@ import { render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, it, expect, vi } from 'vitest'
 import StepMeta from './StepMeta'
-import { DEFAULT_MAIN_CATEGORY } from '../../constants/category'
 
 vi.mock('./MediaPreviewBox', () => ({
   default: () => <div data-testid="media-preview" />,
@@ -10,8 +9,6 @@ vi.mock('./MediaPreviewBox', () => ({
 
 function buildProps(overrides: Partial<React.ComponentProps<typeof StepMeta>> = {}) {
   return {
-    mainCategory: '비트코인' as const,
-    setMainCategory: vi.fn(),
     visibility: 'public' as const,
     setVisibility: vi.fn(),
     caption: '',
@@ -22,10 +19,6 @@ function buildProps(overrides: Partial<React.ComponentProps<typeof StepMeta>> = 
     uploading: false,
     onUpload: vi.fn(),
     items: [],
-    subtitleSource: 'none',
-    subtitleLines: [],
-    subtitleSize: 'small' as const,
-    subtitlePosition: 'center' as const,
     videoFilter: '' as const,
     filteredPreviewUrl: null,
     ...overrides,
@@ -55,20 +48,12 @@ describe('StepMeta 공개 범위', () => {
   })
 })
 
-describe('StepMeta 카테고리', () => {
-  it('업로드 화면의 기본 카테고리는 일상이다', () => {
-    expect(DEFAULT_MAIN_CATEGORY).toBe('일상')
-  })
-
-  it('기본 카테고리를 넘기면 일상 버튼이 선택된 상태로 보인다', () => {
-    render(<StepMeta {...buildProps({ mainCategory: DEFAULT_MAIN_CATEGORY })} />)
-    expect(screen.getByRole('button', { name: '일상' })).toHaveAttribute('aria-pressed', 'true')
-    expect(screen.getByRole('button', { name: '비트코인' })).toHaveAttribute('aria-pressed', 'false')
-  })
-
-  it('카테고리 선택과 무관하게 업로드 버튼은 바로 onUpload 를 부른다', async () => {
+describe('StepMeta 카테고리 제거', () => {
+  it('카테고리 버튼 없이 업로드 버튼이 바로 onUpload 를 부른다', async () => {
     const onUpload = vi.fn()
     render(<StepMeta {...buildProps({ onUpload })} />)
+    expect(screen.queryByRole('button', { name: '일상' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: '비트코인' })).not.toBeInTheDocument()
     await userEvent.click(screen.getByRole('button', { name: '업로드 시작' }))
     expect(onUpload).toHaveBeenCalledTimes(1)
   })

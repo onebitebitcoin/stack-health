@@ -4,12 +4,9 @@ import type { PostVisibility } from '../../api/types'
 import type { MediaItem } from './StepMedia'
 import type { VideoFilterValue } from '../../utils/videoFilter'
 import MediaPreviewBox from './MediaPreviewBox'
-import { MAIN_CATEGORIES, MAIN_CATEGORY_LABEL_KEYS, type MainCategory } from '../../constants/category'
 import { CAPTION_MAX_LEN } from '../../constants/caption'
 
 interface Props {
-  mainCategory: MainCategory
-  setMainCategory: (cat: MainCategory) => void
   visibility: PostVisibility
   setVisibility: (v: PostVisibility) => void
   caption: string
@@ -21,26 +18,17 @@ interface Props {
   onUpload: () => void
   // 업로드 전 접이식 미리보기용
   items: MediaItem[]
-  subtitleSource: string
-  subtitleLines: string[]
-  subtitleSize: 'small' | 'large'
-  subtitlePosition: 'top' | 'center' | 'bottom'
   videoFilter: VideoFilterValue
   filteredPreviewUrl: string | null
 }
 
 export default function StepMeta({
-  mainCategory, setMainCategory,
   visibility, setVisibility,
   caption, setCaption, limitError, setLimitError, error, uploading, onUpload,
-  items, subtitleSource, subtitleLines, subtitleSize, subtitlePosition,
+  items,
   videoFilter, filteredPreviewUrl,
 }: Props) {
   const { t } = useTranslation('upload')
-
-  const MAIN_CATEGORY_LABELS = Object.fromEntries(
-    MAIN_CATEGORIES.map((cat) => [cat, t(`tagChallenge.${MAIN_CATEGORY_LABEL_KEYS[cat]}`)]),
-  ) as Record<MainCategory, string>
 
   async function handleUpload() {
     setLimitError('')
@@ -50,26 +38,6 @@ export default function StepMeta({
   return (
     <>
       <div className="flex flex-1 flex-col px-6 pt-2 pb-6 overflow-y-auto gap-4">
-        {/* 카테고리 */}
-        <div>
-          <p className="mb-2 text-body font-semibold text-theme-primary">{t('tagChallenge.category')}</p>
-          <div className="flex gap-2 mb-3">
-            {MAIN_CATEGORIES.map((cat) => (
-              <button
-                key={cat}
-                aria-pressed={mainCategory === cat}
-                onClick={() => setMainCategory(cat)}
-                className={`flex-1 rounded-card py-3 text-body font-medium transition-colors ${
-                  mainCategory === cat ? 'bg-accent text-accent-fg' : 'bg-theme-surface text-theme-muted'
-                }`}
-              >
-                {MAIN_CATEGORY_LABELS[cat]}
-              </button>
-            ))}
-          </div>
-
-        </div>
-
         {/* 공개 범위 */}
         <div>
           <p className="mb-2 text-body font-semibold text-theme-primary">{t('visibility.label')}</p>
@@ -120,10 +88,6 @@ export default function StepMeta({
             <p className="mb-2 text-body font-semibold text-theme-primary">{t('preview.title')}</p>
             <MediaPreviewBox
               items={items}
-              subtitleSource={subtitleSource}
-              subtitleLines={subtitleLines}
-              subtitleSize={subtitleSize}
-              subtitlePosition={subtitlePosition}
               videoFilter={videoFilter}
               filteredPreviewUrl={filteredPreviewUrl}
             />

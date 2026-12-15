@@ -94,13 +94,18 @@ def normalize_memo(memo: str | None) -> str | None:
     return text or None
 
 
-def activity_from_tags(tags_raw: str | None) -> str:
-    """업로드 카테고리를 출석 활동으로 옮긴다. 비트코인/일상 외 값은 일상으로 본다."""
+def parse_tags(tags_raw: str | None) -> list:
     try:
         tags = json.loads(tags_raw or "[]")
     except (json.JSONDecodeError, TypeError):
-        tags = []
-    first = tags[0] if isinstance(tags, list) and tags else None
+        return []
+    return tags if isinstance(tags, list) else []
+
+
+def activity_from_tags(tags_raw: str | None) -> str:
+    """업로드 카테고리를 출석 활동으로 옮긴다. 활동 목록에 없는 값은 일상으로 본다."""
+    tags = parse_tags(tags_raw)
+    first = tags[0] if tags else None
     return first if first in ACTIVITIES else DEFAULT_ACTIVITY
 
 
@@ -126,7 +131,10 @@ def check_in(
 
 
 def link_post(db: Session, post: Post) -> Attendance:
-    """게시물을 그날 출석에 연결한다. 출석 전에 올렸으면 업로드 카테고리로 출석을 만든다."""
+    """게시물을 그날 출석에 연결한다. 출석 전에 올렸으면 업로드 카테고리로 출석을 만든다.
+
+    업로드 화면은 카테고리를 묻지 않으므로 태그가 비어 오면 출석에서 고른 활동을 태그로 쓴다.
+    """
     day = local_day(post.created_at)
     row = find(db, post.user_id, day)
     if row is None:
@@ -139,6 +147,8 @@ def link_post(db: Session, post: Post) -> Attendance:
         db.add(row)
         db.flush()
     post.attendance_id = row.id
+    if not parse_tags(post.tags):
+        post.tags = row.activities
     db.flush()
     return row
 

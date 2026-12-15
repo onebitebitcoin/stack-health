@@ -11,9 +11,6 @@ vi.mock('../api/client', () => ({
 vi.mock('./upload/StepMedia', () => ({
   default: ({ onNext }: { onNext: () => void }) => <button onClick={onNext}>next</button>,
 }))
-vi.mock('./upload/StepSubtitle', () => ({
-  default: ({ onNext }: { onNext: () => void }) => <button onClick={onNext}>next2</button>,
-}))
 vi.mock('./upload/StepMeta', () => ({
   default: () => <div data-testid="meta">meta</div>,
 }))
@@ -27,7 +24,7 @@ beforeEach(() => {
 })
 
 describe('UploadPage', () => {
-  it('세 단계를 거쳐 글 입력 단계에 닿고, 없어진 챌린지 목록은 부르지 않는다', async () => {
+  it('미디어 다음 바로 글 입력 단계에 닿고, 없어진 챌린지 목록은 부르지 않는다', async () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
       <QueryClientProvider client={queryClient}>
@@ -37,7 +34,6 @@ describe('UploadPage', () => {
       </QueryClientProvider>,
     )
     await userEvent.click(await screen.findByText('next'))
-    await userEvent.click(await screen.findByText('next2'))
     expect(await screen.findByTestId('meta')).toBeInTheDocument()
     const urls = mockClient.get.mock.calls.map((c: unknown[]) => String(c[0]))
     expect(urls.some((u: string) => u.startsWith('/challenges'))).toBe(false)

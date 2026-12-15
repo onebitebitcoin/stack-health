@@ -9,19 +9,13 @@ import client from '../api/client'
 import { useAuthStore } from '../store/auth'
 import { getApiErrorMessage } from '../api/errors'
 import { MERGE_POLL_INTERVAL_MS, UPLOAD_STEP_CONFIG } from '../lib/constants'
-import type { PostVisibility, SubtitleLanguage } from '../api/types'
+import type { PostVisibility } from '../api/types'
 import { isAxiosError } from 'axios'
 import StepMedia, { type MediaItem, MAX_IMAGES, IMAGE_CLIP_SECONDS } from './upload/StepMedia'
 import { type VideoFilterValue } from '../utils/videoFilter'
-import StepSubtitle, { type SubtitleSource } from './upload/StepSubtitle'
 import StepMeta from './upload/StepMeta'
-import { srtToTextLines } from '../utils/subtitles'
-import { DEFAULT_MAIN_CATEGORY, type MainCategory } from '../constants/category'
 
-const STEPS_KEYS = ['media', 'subtitle', 'meta'] as const
-const MAX_RECORD_SECONDS = 60
-const PREFERRED_AUDIO_MIME_TYPES = ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4'] as const
-const AUDIO_BITS_PER_SECOND = 128_000
+const STEPS_KEYS = ['media', 'meta'] as const
 const PIPELINE_JOB_KEY = 'upload_pipeline_job'
 const PIPELINE_JOB_MAX_AGE_MS = 23 * 60 * 60 * 1000
 
@@ -56,11 +50,6 @@ function loadJob(): { jobId: string; savedAt: number } | null {
 
 function clearJob() { localStorage.removeItem(PIPELINE_JOB_KEY) }
 
-function getSupportedAudioMimeType(): string {
-  if (typeof MediaRecorder === 'undefined' || !MediaRecorder.isTypeSupported) return ''
-  return PREFERRED_AUDIO_MIME_TYPES.find((m) => MediaRecorder.isTypeSupported(m)) ?? ''
-}
-
 export default function UploadPage() {
   const navigate = useNavigate()
   const { t } = useTranslation('upload')
@@ -71,25 +60,12 @@ export default function UploadPage() {
   const [step, setStep] = useState(0)
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
 
-  const [mainCategory, setMainCategory] = useState<MainCategory>(DEFAULT_MAIN_CATEGORY)
   const [caption, setCaption] = useState('')
   // 기본은 공개다. 비공개를 고르면 내 프로필에서만 보이고, 나중에 공개로 전환할 수 있다.
   const [visibility, setVisibility] = useState<PostVisibility>('public')
 
-  const [subtitleSource, setSubtitleSource] = useState<SubtitleSource>('none')
-  const [subtitleRawText, setSubtitleRawText] = useState('')
-  const [subtitleText, setSubtitleText] = useState('')
-  const [subtitlePlainText, setSubtitlePlainText] = useState('')
-  const [subtitleSize, setSubtitleSize] = useState<'small' | 'large'>('small')
-  const [subtitlePosition, setSubtitlePosition] = useState<'top' | 'center' | 'bottom'>('center')
-  const [subtitleLanguage, setSubtitleLanguage] = useState<SubtitleLanguage>('ko')
-  const [extractingSubtitles, setExtractingSubtitles] = useState(false)
-  const [muteOriginalAudio, setMuteOriginalAudio] = useState(true)
   const [videoFilter, setVideoFilter] = useState<VideoFilterValue>('')
   const [filteredPreviewUrl, setFilteredPreviewUrl] = useState<string | null>(null)
-  const [videoAudioStatus, setVideoAudioStatus] = useState<'idle' | 'analyzing' | 'has_audio' | 'no_audio' | 'error'>('idle')
-  const videoSubtitleTriedRef = useRef(false)
-
 
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -110,31 +86,10 @@ export default function UploadPage() {
   const startedAtRef = useRef<number | null>(null)
   const [elapsedSec, setElapsedSec] = useState(0)
 
-  const audioBlobRef = useRef<Blob | null>(null)
-  const audioMimeTypeRef = useRef('audio/webm')
-  const [recording, setRecording] = useState(false)
-  const [recordedSeconds, setRecordedSeconds] = useState(0)
-  const [recordingDone, setRecordingDone] = useState(false)
-  const mediaRecorderRef = useRef<MediaRecorder | null>(null)
-  const audioChunksRef = useRef<Blob[]>([])
-  const streamRef = useRef<MediaStream | null>(null)
-  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
-  const recordedSecondsRef = useRef(0)
-
-  const hasVideo = useMemo(() => mediaItems.some((m) => m.kind === 'video'), [mediaItems])
   const estimatedSeconds = useMemo(
     () => mediaItems.reduce((sum, m) => sum + (m.kind === 'image' ? IMAGE_CLIP_SECONDS : (m.durationSec ?? 0)), 0),
     [mediaItems],
   )
-
-  // 미리보기용 자막 라인 — 텍스트 소스는 원문 줄, 그 외(추출/녹음 SRT)는 SRT에서 추출
-  const subtitleLines = useMemo(() => {
-    if (subtitleSource === 'none') return []
-    if (subtitleSource === 'text') {
-      return subtitleRawText.split('\n').map((l) => l.trim()).filter(Boolean)
-    }
-    return srtToTextLines(subtitleText)
-  }, [subtitleSource, subtitleRawText, subtitleText])
 
   // 미디어 길이 측정
   const measureVideo = useCallback((id: string, url: string) => {
@@ -144,11 +99,6 @@ export default function UploadPage() {
       const d = isFinite(v.duration) ? v.duration : 0
       setMediaItems((prev) => prev.map((m) => (m.id === id ? { ...m, durationSec: d } : m)))
     }
-  }, [])
-
-  const resetSubtitles = useCallback(() => {
-    setSubtitleText(''); setSubtitlePlainText(''); setVideoAudioStatus('idle')
-    videoSubtitleTriedRef.current = false
   }, [])
 
   function handleAddFiles(files: FileList) {
@@ -176,7 +126,6 @@ export default function UploadPage() {
     if (additions.length) {
       setMediaItems((prev) => [...prev, ...additions])
       additions.filter((a) => a.kind === 'video').forEach((a) => measureVideo(a.id, a.previewUrl))
-      resetSubtitles()
     }
   }
 
@@ -186,29 +135,11 @@ export default function UploadPage() {
       if (target) URL.revokeObjectURL(target.previewUrl)
       return prev.filter((m) => m.id !== id)
     })
-    resetSubtitles()
   }
 
   function handleReorderMedia(items: MediaItem[]) {
     setMediaItems(items)
   }
-
-  // 자막 단계 진입 시 소스 기본값 결정
-  useEffect(() => {
-    if (step === 1 && subtitleSource === 'none') {
-      setSubtitleSource(hasVideo ? 'video' : 'text')
-    }
-  }, [step, hasVideo, subtitleSource])
-
-  // 영상 음성 자동 추출
-  useEffect(() => {
-    if (step === 1 && subtitleSource === 'video' && hasVideo && !videoSubtitleTriedRef.current) {
-      videoSubtitleTriedRef.current = true
-      setVideoAudioStatus('analyzing')
-      extractSubtitles('video')
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [step, subtitleSource, hasVideo])
 
   useEffect(() => {
     const saved = loadJob()
@@ -223,9 +154,7 @@ export default function UploadPage() {
     window.addEventListener('pagehide', handlePageHide)
     window.addEventListener('pageshow', handlePageShow)
     return () => {
-      if (intervalRef.current) clearInterval(intervalRef.current)
       if (pollTimerRef.current) clearInterval(pollTimerRef.current)
-      streamRef.current?.getTracks().forEach((tr) => tr.stop())
       uploadAbortRef.current?.abort()
       window.removeEventListener('pagehide', handlePageHide)
       window.removeEventListener('pageshow', handlePageShow)
@@ -301,106 +230,10 @@ export default function UploadPage() {
     }
   }, [pipelineJobId, done, pollJob])
 
-  async function startRecording() {
-    if (typeof MediaRecorder === 'undefined') { setError(t('error.micUnsupported')); return }
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true, sampleRate: 48_000 },
-      })
-      streamRef.current = stream; audioChunksRef.current = []; recordedSecondsRef.current = 0
-      setRecordedSeconds(0); setRecordingDone(false)
-      const mimeType = getSupportedAudioMimeType()
-      audioMimeTypeRef.current = mimeType || 'audio/webm'
-      const mr = new MediaRecorder(stream, { ...(mimeType ? { mimeType } : {}), audioBitsPerSecond: AUDIO_BITS_PER_SECOND })
-      mediaRecorderRef.current = mr
-      mr.ondataavailable = (e) => { if (e.data.size > 0) audioChunksRef.current.push(e.data) }
-      mr.onstop = async () => {
-        streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null
-        audioBlobRef.current = new Blob(audioChunksRef.current, { type: audioMimeTypeRef.current })
-        setRecording(false); setRecordingDone(true); setMuteOriginalAudio(true)
-      }
-      mr.start(); setRecording(true)
-      intervalRef.current = setInterval(() => {
-        setRecordedSeconds((prev) => {
-          const next = prev + 1; recordedSecondsRef.current = next
-          if (next >= MAX_RECORD_SECONDS) { if (intervalRef.current) clearInterval(intervalRef.current); mediaRecorderRef.current?.stop() }
-          return next
-        })
-      }, 1000)
-    } catch (err) {
-      if (err instanceof DOMException && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) setError(t('error.micNotAllowed'))
-      else if (err instanceof DOMException && err.name === 'NotFoundError') setError(t('error.micNotFound'))
-      else setError(t('error.micRequired'))
-    }
-  }
-
-  function stopRecording() {
-    if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null }
-    mediaRecorderRef.current?.stop()
-  }
-
   function handleBack() {
     if (step === 0) return
-    if (recording) {
-      if (intervalRef.current) { clearInterval(intervalRef.current); intervalRef.current = null }
-      streamRef.current?.getTracks().forEach((tr) => tr.stop()); streamRef.current = null
-      setRecording(false); audioBlobRef.current = null; setRecordingDone(false); setMuteOriginalAudio(true)
-    }
     setStep((prev) => prev - 1)
   }
-
-  async function extractSubtitles(source: 'video' | 'audio') {
-    const videoItem = mediaItems.find((m) => m.kind === 'video')
-    if (source === 'video' && !videoItem) return
-    setError('')
-    setExtractingSubtitles(true)
-    try {
-      const form = new FormData()
-      if (videoItem) form.append('file', videoItem.file, videoItem.file.name)
-      if (source === 'audio') {
-        const ab = audioBlobRef.current
-        if (ab && ab.size > 0) {
-          const mime = ab.type || audioMimeTypeRef.current || 'audio/webm'
-          form.append('audio', new File([ab], `audio.${mime.includes('mp4') ? 'mp4' : 'webm'}`, { type: mime }))
-        }
-      }
-      form.append('subtitle_language', subtitleLanguage)
-      const { data: { data: { job_id } } } = await client.post<{ data: { job_id: string } }>(
-        '/videos/transcribe-subtitles', form, { timeout: 180_000 },
-      )
-      await pollSubtitleJob(job_id)
-    } catch (err) {
-      setError(getApiErrorMessage(err, t('error.subtitleFailed')))
-      setVideoAudioStatus('error')
-      setExtractingSubtitles(false)
-    }
-  }
-
-  async function pollSubtitleJob(jobId: string) {
-    const MAX_ATTEMPTS = 60
-    for (let i = 0; i < MAX_ATTEMPTS; i++) {
-      await new Promise((r) => setTimeout(r, 2000))
-      try {
-        const res = await client.get<{ data: { status: string; srt: string; plain_text: string; error: string } }>(
-          `/videos/subtitle-job/${jobId}`,
-        )
-        const { status, srt, plain_text } = res.data.data
-        if (status === 'completed') {
-          setSubtitleText(srt); setSubtitlePlainText(plain_text)
-          setVideoAudioStatus('has_audio'); setExtractingSubtitles(false); return
-        }
-        if (status === 'skipped') { setVideoAudioStatus('no_audio'); setExtractingSubtitles(false); return }
-        if (status === 'failed') {
-          setVideoAudioStatus('error'); setError(t('error.subtitleFailed')); setExtractingSubtitles(false); return
-        }
-      } catch {
-        // 일시적 네트워크 오류 무시
-      }
-    }
-    setVideoAudioStatus('error'); setError(t('error.subtitleTimeout')); setExtractingSubtitles(false)
-  }
-
-  function clearSubtitle() { setSubtitleText(''); setSubtitlePlainText('') }
 
   async function handleUpload() {
     if (mediaItems.length === 0) return
@@ -411,22 +244,8 @@ export default function UploadPage() {
       mediaItems.forEach((m) => form.append('files', m.file, m.file.name))
       form.append('items_meta', JSON.stringify(mediaItems.map((m) => ({ kind: m.kind }))))
       if (caption) form.append('caption', caption)
-      const useText = subtitleSource === 'text' && subtitleRawText.trim() !== ''
-      if (useText) {
-        form.append('subtitle_text', subtitleRawText)
-        form.append('subtitle_size', subtitleSize)
-        form.append('subtitle_position', subtitlePosition)
-        form.append('subtitle_language', subtitleLanguage)
-      } else if (subtitleText.trim()) {
-        form.append('subtitle_srt', subtitleText)
-        form.append('subtitle_size', subtitleSize)
-        form.append('subtitle_position', subtitlePosition)
-        form.append('subtitle_language', subtitleLanguage)
-      }
-      if (muteOriginalAudio) form.append('mute_video', 'true')
       if (videoFilter) form.append('video_filter', videoFilter)
       form.append('visibility', visibility)
-      form.append('tags', JSON.stringify([mainCategory]))
       const postOnce = () => client.post<{ data: { job_id: string } }>(
         '/videos/upload-multi', form,
         { signal: ctrl.signal, timeout: 300_000, onUploadProgress: (e) => { if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 70)) } },
@@ -524,8 +343,6 @@ export default function UploadPage() {
     )
   }
 
-  const progressPct = (recordedSeconds / MAX_RECORD_SECONDS) * 100
-
   return (
     <div className="relative flex h-[100dvh] flex-col bg-theme-page pb-nav-safe lg:max-w-2xl lg:mx-auto">
       <div className="px-4 pt-4 pb-3">
@@ -579,39 +396,12 @@ export default function UploadPage() {
         />
       )}
       {step === 1 && (
-        <StepSubtitle
-          hasVideo={hasVideo}
-          subtitleSource={subtitleSource} setSubtitleSource={setSubtitleSource}
-          videoAudioStatus={videoAudioStatus}
-          subtitleText={subtitleText} setSubtitleText={setSubtitleText}
-          subtitlePlainText={subtitlePlainText} subtitleExtracting={extractingSubtitles}
-          onExtractFromAudio={() => extractSubtitles('audio')}
-          onClearSubtitle={clearSubtitle}
-          subtitleRawText={subtitleRawText} setSubtitleRawText={setSubtitleRawText}
-          recording={recording} recordedSeconds={recordedSeconds} recordingDone={recordingDone}
-          progressPct={progressPct} maxSeconds={MAX_RECORD_SECONDS}
-          startRecording={startRecording} stopRecording={stopRecording}
-          onRetake={() => { audioBlobRef.current = null; setRecordingDone(false); setRecordedSeconds(0); setMuteOriginalAudio(true); clearSubtitle() }}
-          subtitleSize={subtitleSize} subtitlePosition={subtitlePosition}
-          onSubtitleSizeChange={setSubtitleSize} onSubtitlePositionChange={setSubtitlePosition}
-          subtitleLanguage={subtitleLanguage} onSubtitleLanguageChange={setSubtitleLanguage}
-          muteOriginalAudio={muteOriginalAudio} setMuteOriginalAudio={setMuteOriginalAudio}
-          error={error}
-          onNext={() => setStep(2)}
-        />
-      )}
-      {step === 2 && (
         <StepMeta
-          mainCategory={mainCategory} setMainCategory={setMainCategory}
           visibility={visibility} setVisibility={setVisibility}
           caption={caption} setCaption={setCaption}
           limitError={limitError} setLimitError={setLimitError}
           error={error} uploading={uploading} onUpload={handleUpload}
           items={mediaItems}
-          subtitleSource={subtitleSource}
-          subtitleLines={subtitleLines}
-          subtitleSize={subtitleSize}
-          subtitlePosition={subtitlePosition}
           videoFilter={videoFilter}
           filteredPreviewUrl={filteredPreviewUrl}
         />

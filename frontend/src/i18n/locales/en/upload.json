@@ -6,7 +6,6 @@
     "record": "Voice Recording",
     "caption": "Caption & Photo",
     "media": "Media",
-    "subtitle": "Subtitle",
     "meta": "Description"
   },
   "media": {
@@ -21,38 +20,12 @@
     "imageLimit": "You can add up to {{max}} photos.",
     "unsupported": "Unsupported file type."
   },
-  "subtitle": {
-    "title": "Subtitle",
-    "optional": "(optional)",
-    "hint": "Create subtitles from the video's audio, a recording, or by typing.",
-    "sourceVideo": "Video audio",
-    "sourceRecord": "Record",
-    "sourceText": "Type",
-    "textPlaceholder": "Write a note and we'll split it into subtitles across the video. e.g. Paid for lunch with Lightning today"
-  },
   "tagChallenge": {
     "category": "Category",
     "categoryRequired": "Please select a category.",
     "categoryBitcoin": "Bitcoin",
     "categoryDaily": "Daily",
     "next": "Next"
-  },
-  "record": {
-    "analyzing": "Analyzing audio...",
-    "extracting": "Extracting subtitles...",
-    "extractedLabel": "Extracted subtitles — fix typos only",
-    "removeSubtitle": "Remove subtitle",
-    "noAudio": "This video has no audio.",
-    "extractFailed": "Subtitle extraction failed.",
-    "muteOriginal": "Original audio removed",
-    "keepOriginal": "Original audio included",
-    "recordingHint": "We'll add your recording as subtitles. Max {{maxSeconds}} sec.",
-    "recordingDone": "{{time}} recorded",
-    "retake": "Re-record",
-    "extractFromAudio": "Generate subtitles from recording",
-    "recordedSubtitleLabel": "Subtitles from recording",
-    "next": "Next",
-    "skip": "Skip"
   },
   "caption": {
     "subtitleStyle": "Advanced settings",
@@ -98,12 +71,6 @@
   "error": {
     "tooShort": "This video is {{secs}}s. Only videos 10 seconds or longer can be uploaded.",
     "tooLong": "This video is {{secs}}s. Only videos 60 seconds or shorter can be uploaded.",
-    "micNotAllowed": "Microphone access was denied. Click the lock icon in the address bar to allow it.",
-    "micNotFound": "No microphone found. Check your device.",
-    "micRequired": "Microphone access is required.",
-    "micUnsupported": "Voice recording is not supported in this browser.",
-    "subtitleTimeout": "Subtitle extraction timed out",
-    "subtitleFailed": "Subtitle extraction failed",
     "processingError": "An error occurred during processing",
     "jobNotFound": "Could not confirm upload result. Check your feed for the video.",
     "uploadFailed": "Upload failed",

@@ -6,7 +6,6 @@
     "record": "음성 녹음",
     "caption": "설명·사진",
     "media": "미디어",
-    "subtitle": "자막",
     "meta": "설명"
   },
   "media": {
@@ -21,38 +20,12 @@
     "imageLimit": "사진은 최대 {{max}}장까지 올릴 수 있어요.",
     "unsupported": "지원하지 않는 파일 형식이에요."
   },
-  "subtitle": {
-    "title": "자막",
-    "optional": "(선택)",
-    "hint": "영상 음성 추출 · 녹음 · 직접 입력 중 하나로 자막을 만들 수 있어요.",
-    "sourceVideo": "영상 음성",
-    "sourceRecord": "녹음",
-    "sourceText": "직접 입력",
-    "textPlaceholder": "후기를 적으면 영상 전체에 자막으로 나눠 담아드려요. 예) 오늘 점심은 라이트닝으로 결제했다"
-  },
   "tagChallenge": {
     "category": "카테고리",
     "categoryRequired": "카테고리를 선택해주세요.",
     "categoryBitcoin": "비트코인",
     "categoryDaily": "일상",
     "next": "다음"
-  },
-  "record": {
-    "analyzing": "영상 음성 분석 중...",
-    "extracting": "자막 추출 중...",
-    "extractedLabel": "추출된 자막 — 오타만 수정하세요",
-    "removeSubtitle": "자막 제거",
-    "noAudio": "이 영상에는 음성이 없어요.",
-    "extractFailed": "자막 추출에 실패했어요.",
-    "muteOriginal": "원본 음성 제거됨",
-    "keepOriginal": "원본 오디오 포함",
-    "recordingHint": "녹음하면 자막으로 영상에 담아드려요. 최대 {{maxSeconds}}초.",
-    "recordingDone": "{{time}} 녹음 완료",
-    "retake": "다시 녹음",
-    "extractFromAudio": "녹음 음성으로 자막 만들기",
-    "recordedSubtitleLabel": "녹음에서 추출한 자막",
-    "next": "다음",
-    "skip": "건너뛰기"
   },
   "caption": {
     "subtitleStyle": "고급 설정",
@@ -98,12 +71,6 @@
   "error": {
     "tooShort": "영상 길이가 {{secs}}초입니다. 10초 이상 영상만 업로드할 수 있습니다.",
     "tooLong": "영상 길이가 {{secs}}초입니다. 60초 이하 영상만 업로드할 수 있습니다.",
-    "micNotAllowed": "마이크 접근이 거부되었습니다. 브라우저 주소창 옆 자물쇠 아이콘을 눌러 마이크를 허용해주세요.",
-    "micNotFound": "마이크를 찾을 수 없습니다. 장치를 확인해주세요.",
-    "micRequired": "마이크 접근 권한이 필요합니다.",
-    "micUnsupported": "이 브라우저에서는 음성 녹음을 지원하지 않습니다.",
-    "subtitleTimeout": "자막 추출 시간이 초과됐습니다",
-    "subtitleFailed": "자막 추출에 실패했습니다",
     "processingError": "처리 중 오류가 발생했습니다",
     "jobNotFound": "업로드 결과를 확인할 수 없습니다. 피드에서 영상을 확인해주세요.",
     "uploadFailed": "업로드 실패",

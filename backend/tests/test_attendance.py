@@ -105,6 +105,25 @@ def test_upload_before_check_in_creates_attendance_from_category(client: TestCli
     assert svc.orange_total(db, uid) == 2
 
 
+def test_upload_without_category_takes_tags_from_attendance(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    with _today_patch():
+        svc.check_in(db, uid, ["독서", "운동"], None)
+    post = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))
+    post.tags = "[]"
+    svc.link_post(db, post)
+    assert json.loads(post.tags) == ["독서", "운동"]
+
+
+def test_upload_without_category_before_check_in_uses_default_activity(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    post = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))
+    post.tags = "[]"
+    att = svc.link_post(db, post)
+    assert svc.parse_activities(att.activities) == ["일상"]
+    assert json.loads(post.tags) == ["일상"]
+
+
 def test_deleting_proof_post_removes_only_proof_orange(client: TestClient, db: Session) -> None:
     _, uid = _register(client)
     post = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))

@@ -27,7 +27,7 @@ bitcoiners/
 | 영상 업로드/스토리지 | `backend/app/routes/videos.py` + `backend/app/services/r2.py` (Cloudflare R2) |
 | 영상 인코딩/병합/자막 처리 | `worker/tasks/full_pipeline.py`(단일), `full_pipeline_multi.py`(다중 미디어), `compose.py`(영상+이미지 concat), `merge.py`, `subtitle_extract.py` + `backend/app/services/job_queue.py` (Redis 큐 enqueue) |
 | 영상 필터 (카툰·연필 스케치·오렌지 카툰·모네·흑백 카툰) | `backend/app/services/cartoon.py`(카툰 렌더러 + 공용 영상 변환 `filter_video`·`frame_renderer` — orange_cartoon용 영상 단위 밝기 기준 `_sample_video_tone_range`도 여기 있다) + `backend/app/services/sketch.py`(연필 스케치 렌더러 — 문턱값 없이 윤곽 세기를 연필 농도로 옮겨 깜빡임이 적다. 오렌지·흑백 카툰이 쓰는 윤곽선 `_line_mask`·휘도 `_reference_gray`·종이 결도 여기 있다) + `backend/app/services/orange_cartoon.py`(오렌지·먹 2색 리노컷 렌더러, `sample_tone_range` — 영상 전체 샘플로 밝기 기준을 한 번만 계산해 구간 병렬에서도 톤이 일정하다) + `backend/app/services/monet.py`(모네 인상주의 유화 렌더러 — 색 연산은 짧은 변 360px 작업 해상도에서 끝내고 원본 해상도에서는 캔버스 결만 곱해 기존 필터보다 빠르다) + `backend/app/services/mono_cartoon.py`(흑백 카툰 렌더러 — 오렌지 카툰과 같은 영상 단위 밝기 기준 위에 흰색·회색 2단계·먹 톤과 먹 윤곽선을 찍는다) + `POST /videos/filter-preview`(1프레임 미리보기, `video_filter=cartoon|sketch|orange_cartoon|monet|mono_cartoon`) + `worker/tasks/full_pipeline_multi.py`(`_apply_video_filter`) + `frontend/src/pages/upload/StepMedia.tsx`(효과 선택 드롭다운 UI) + `frontend/src/utils/videoFilter.ts`(옵션 목록·타입·배지 — `''`·`cartoon`·`sketch`·`orange_cartoon`·`monet`·`mono_cartoon`, 모네에는 "자연 배경 추천" 배지). 운동열(`heat`/`cartoon_heat`)·발자국(`footsteps`) 필터와 mediapipe 의존성은 v0.24.0 에서 제거됐다 |
-| 다중 미디어 업로드 (영상≤1+이미지≤5) | `frontend/src/pages/upload/Step{Media,Subtitle,Meta}.tsx` → `POST /videos/upload-multi` → `worker/tasks/full_pipeline_multi.py` (`docs/PLAN-2026-06-29-upload-multi-media.md`) |
+| 다중 미디어 업로드 (영상≤1+이미지≤5) | `frontend/src/pages/upload/Step{Media,Meta}.tsx`(미디어 → 설명 두 단계, 자막 단계와 카테고리 선택은 2026-12-16 제거) → `POST /videos/upload-multi` → `worker/tasks/full_pipeline_multi.py` (`docs/PLAN-2026-06-29-upload-multi-media.md`) |
 | 자막 (Whisper 환각 필터 등) | `backend/app/services/subtitles.py` + `worker/tasks/subtitle.py` |
 | 프론트 페이지 수정 | `frontend/src/pages/<페이지>.tsx` (라우팅: `frontend/src/App.tsx`) |
 | 업로드 플로우 (단계별 UI) | `frontend/src/pages/upload/Step*.tsx` + `UploadPage.tsx` |
@@ -84,7 +84,7 @@ bitcoiners/
 - **api/**: `client.ts`(fetch wrapper) `types.ts` `errors.ts`
 - **store/** (Zustand): `auth` `theme` `ui` / **hooks/**: `useVersionCheck` `useUnreadNotifications`
 - **utils/**: `subtitles` `calendar` `profileColor` `videoFilter` / **lib/**: `constants` `platform` `share`
-- **constants/**: `category.ts` — 업로드 메인 카테고리 2종(`비트코인` `일상`), 리브랜딩(운동 전용 → 나의 비트코인 기록 전반)으로 도입된 단일 소스. DB(`posts.tags[0]`)에 한글 원본 문자열 그대로 저장 — 값 변경 시 alembic 데이터 마이그레이션 필요
+- **constants/**: `category.ts` — 게시물 수정 화면(`PostEditPage`)의 메인 카테고리 2종. 업로드 화면은 카테고리를 묻지 않고, 백엔드 `link_post` 가 그날 출석 활동을 태그로 채운다. 원래는 업로드 메인 카테고리 2종(`비트코인` `일상`), 리브랜딩(운동 전용 → 나의 비트코인 기록 전반)으로 도입된 단일 소스. DB(`posts.tags[0]`)에 한글 원본 문자열 그대로 저장 — 값 변경 시 alembic 데이터 마이그레이션 필요
 - **i18n/**: `index.ts`(i18next 초기화, `localStorage` 기반 언어 감지) + `locales/{ko,en}/*.json`(네임스페이스 10개 — common/auth/feed/upload/profile/admin/errors/notification/survey/attendance). ko/en 키 집합이 반드시 일치해야 한다 — 한쪽에만 키를 추가하면 `fallbackLng: 'ko'` 설정 때문에 라이브러리가 에러 없이 다른 언어 UI에 한국어 원문을 그대로 섞어 보여준다
 - **테스트**: 유닛 `src/__tests__/` (Vitest) / E2E `e2e/*.spec.ts` (Playwright, `06-i18n.spec.ts`는 언어 전환 스모크 테스트)
 - 빌드: `cd frontend && npm run build`
