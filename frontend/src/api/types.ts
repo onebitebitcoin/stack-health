@@ -105,7 +105,6 @@ export interface HistoryWorkoutPost {
 export interface HistoryResponse {
   year: number
   month: number
-  streak: number
   total_days: number
   workout_days: Record<string, HistoryWorkoutPost[]>
 }
@@ -233,7 +232,6 @@ export interface AttendanceToday {
   /** 오늘 출석에 게시물이 연결됐는지 (인증 오렌지를 받았는지) */
   has_proof: boolean
   oranges_today: number
-  streak: number
   orange_total: number
   /** 이번 주(월~오늘) 받은 오렌지 — 프로필 나무 열매 */
   week_oranges: number

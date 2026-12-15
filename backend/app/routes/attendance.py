@@ -37,7 +37,6 @@ def _today(db: Session, user: User) -> TodaySchema:
         memo=row.memo if row else None,
         has_proof=has_proof,
         oranges_today=(1 if row else 0) + (1 if has_proof else 0),
-        streak=svc.streak(db, user.id, day),
         orange_total=svc.orange_total(db, user.id),
         week_oranges=svc.week_oranges(db, user.id, day),
     )

@@ -18,7 +18,6 @@ class TodaySchema(BaseModel):
     has_proof: bool
     # 오늘 받은 오렌지: 출석 1 + 인증 1, 최대 2
     oranges_today: int
-    streak: int
     orange_total: int
     # 이번 주(월~오늘) 받은 오렌지 — 프로필 나무 열매
     week_oranges: int

@@ -170,23 +170,6 @@ def week_oranges(db: Session, user_id: int, today: date | None = None) -> int:
     return orange_total(db, user_id, base - timedelta(days=base.weekday()), base)
 
 
-def streak(db: Session, user_id: int, today: date | None = None) -> int:
-    """오늘(또는 아직 안 했으면 어제)까지 이어진 연속 출석 일수."""
-    base = today or today_local()
-    days = {
-        row[0]
-        for row in db.query(Attendance.day)
-        .filter(Attendance.user_id == user_id, Attendance.day <= base, Attendance.day >= base - timedelta(days=400))
-        .all()
-    }
-    cursor = base if base in days else base - timedelta(days=1)
-    count = 0
-    while cursor in days:
-        count += 1
-        cursor -= timedelta(days=1)
-    return count
-
-
 def month_bounds(year: int, month: int) -> tuple[date, date]:
     first = date(year, month, 1)
     nxt = date(year + (month // 12), month % 12 + 1, 1)

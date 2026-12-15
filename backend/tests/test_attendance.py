@@ -123,15 +123,6 @@ def test_week_oranges_counts_from_monday(client: TestClient, db: Session) -> Non
     assert svc.orange_total(db, uid) == 4
 
 
-def test_streak_counts_until_yesterday_when_not_yet_today(client: TestClient, db: Session) -> None:
-    _, uid = _register(client)
-    for d in (12, 13, 14):
-        svc.check_in(db, uid, ["일상"], None, day=date(2026, 12, d))
-    assert svc.streak(db, uid, TODAY) == 3
-    svc.check_in(db, uid, ["일상"], None, day=TODAY)
-    assert svc.streak(db, uid, TODAY) == 4
-
-
 def test_calendar_counts_people_and_marks_mine(client: TestClient, db: Session) -> None:
     _, me = _register(client, "me@x.com", "me")
     _, other = _register(client, "o@x.com", "other")
@@ -207,7 +198,8 @@ def test_api_check_in_and_today(client: TestClient) -> None:
         assert res.status_code == 200
         data = res.json()["data"]
     assert data["checked_in"] and data["activities"] == ["독서", "운동"]
-    assert data["oranges_today"] == 1 and data["orange_total"] == 1 and data["streak"] == 1
+    assert data["oranges_today"] == 1 and data["orange_total"] == 1
+    assert "streak" not in data
 
 
 def test_api_check_in_rejects_empty_and_unknown(client: TestClient) -> None:

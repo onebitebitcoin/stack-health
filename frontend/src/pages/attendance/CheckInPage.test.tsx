@@ -24,7 +24,6 @@ const BASE: AttendanceToday = {
   memo: null,
   has_proof: false,
   oranges_today: 0,
-  streak: 0,
   orange_total: 4,
   week_oranges: 1,
 }

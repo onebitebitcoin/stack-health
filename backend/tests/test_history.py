@@ -38,7 +38,7 @@ def test_history_empty_month(client: TestClient) -> None:
     res = client.get(f"/api/v1/history?year={now.year}&month={now.month}", headers=_auth(token))
     assert res.status_code == 200
     data = res.json()["data"]
-    assert data["streak"] == 0
+    assert "streak" not in data
     assert data["total_days"] == 0
     assert data["workout_days"] == {}
 
@@ -51,7 +51,6 @@ def test_history_after_upload(client: TestClient) -> None:
     res = client.get(f"/api/v1/history?year={now_kst.year}&month={now_kst.month}", headers=_auth(token))
     data = res.json()["data"]
     assert data["total_days"] == 1
-    assert data["streak"] == 1
     today_str = now_kst.strftime("%Y-%m-%d")
     assert today_str in data["workout_days"]
     day_posts = data["workout_days"][today_str]

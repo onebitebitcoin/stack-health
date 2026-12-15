@@ -27,7 +27,6 @@ const BASE: AttendanceToday = {
   memo: null,
   has_proof: false,
   oranges_today: 0,
-  streak: 0,
   orange_total: 4,
   week_oranges: 1,
 }
@@ -53,7 +52,7 @@ function mockApi(today: AttendanceToday) {
     }
     if (url === '/history') {
       return Promise.resolve({
-        data: { data: { year: 2026, month: 12, streak: 1, total_days: 1, workout_days: {
+        data: { data: { year: 2026, month: 12, total_days: 1, workout_days: {
           '2026-12-14': [{ id: 77, cdn_url: 'https://cdn.test/77.mp4', thumbnail_url: 'https://cdn.test/77.jpg', like_count: 0, view_count: 0, caption: null }],
         } } },
       })

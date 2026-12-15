@@ -21,7 +21,7 @@ describe('AttendanceCalendar', () => {
     let calendarCalls = 0
     mockClient.get.mockImplementation((url: string) => {
       if (url === '/history') {
-        return Promise.resolve({ data: { data: { year: 2026, month: 12, streak: 0, total_days: 0, workout_days: {} } } })
+        return Promise.resolve({ data: { data: { year: 2026, month: 12, total_days: 0, workout_days: {} } } })
       }
       calendarCalls += 1
       const mine = calendarCalls > 1

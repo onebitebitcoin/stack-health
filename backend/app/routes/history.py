@@ -1,6 +1,6 @@
 from calendar import monthrange
 from collections import defaultdict
-from datetime import datetime, timedelta, timezone
+from datetime import datetime, timezone
 from typing import Optional
 
 from fastapi import APIRouter, Depends
@@ -14,24 +14,6 @@ from app.routes.auth import get_current_user as get_required_user
 from app.services.timeframe import SERVICE_TZ, now_local, to_local_date
 
 router = APIRouter(prefix="/api/v1/history", tags=["history"])
-
-
-def _compute_streak(workout_dates: set[str], today_local: str) -> int:
-    """Count consecutive days ending at today or yesterday (local time).
-    If today has no workout yet, start from yesterday so the streak
-    doesn't drop to 0 just because the day hasn't been completed yet.
-    """
-    today = datetime.strptime(today_local, "%Y-%m-%d").date()
-    start = today if today_local in workout_dates else today - timedelta(days=1)
-    streak = 0
-    current = start
-    while True:
-        date_str = current.strftime("%Y-%m-%d")
-        if date_str not in workout_dates:
-            break
-        streak += 1
-        current -= timedelta(days=1)
-    return streak
 
 
 @router.get("")
@@ -85,25 +67,10 @@ def get_history(
                 }
             )
 
-    all_dates = (
-        db.query(Post.created_at)
-        .join(Post.video)
-        .filter(
-            Post.user_id == current_user.id,
-            Video.status == "active",
-        )
-        .all()
-    )
-    all_workout_dates = {to_local_date(row[0]) for row in all_dates}
-
-    today_local_str = today.strftime("%Y-%m-%d")
-    streak = _compute_streak(all_workout_dates, today_local_str)
-
     return {
         "data": {
             "year": year,
             "month": month,
-            "streak": streak,
             "total_days": len(workout_days),
             "workout_days": dict(workout_days),
         }

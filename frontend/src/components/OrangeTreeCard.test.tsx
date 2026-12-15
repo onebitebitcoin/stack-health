@@ -20,7 +20,7 @@ function renderCard() {
 
 const TODAY = {
   day: '2026-12-15', checked_in: true, activities: ['운동'], memo: null,
-  has_proof: true, oranges_today: 2, streak: 3, orange_total: 24, week_oranges: 5,
+  has_proof: true, oranges_today: 2, orange_total: 24, week_oranges: 5,
 }
 
 beforeEach(() => vi.clearAllMocks())
