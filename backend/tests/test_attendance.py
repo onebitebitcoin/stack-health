@@ -114,6 +114,15 @@ def test_deleting_proof_post_removes_only_proof_orange(client: TestClient, db: S
     assert svc.orange_total(db, uid) == 1
 
 
+def test_week_oranges_counts_from_monday(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    svc.check_in(db, uid, ["일상"], None, day=date(2026, 12, 13))  # 지난주 일요일
+    svc.check_in(db, uid, ["일상"], None, day=date(2026, 12, 14))  # 이번 주 월요일
+    svc.link_post(db, _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc)))  # 화요일 출석+인증
+    assert svc.week_oranges(db, uid, TODAY) == 3
+    assert svc.orange_total(db, uid) == 4
+
+
 def test_streak_counts_until_yesterday_when_not_yet_today(client: TestClient, db: Session) -> None:
     _, uid = _register(client)
     for d in (12, 13, 14):

@@ -106,12 +106,3 @@
 | `E_ATTENDANCE_INVALID` | 422 | 활동을 하나 이상 골라 주세요 / 알 수 없는 활동입니다 / 메모는 300자까지 | 활동 없이 출석, 목록에 없는 활동, 메모 길이 초과 |
 | `E_ATTENDANCE_INVALID_DATE` | 400 | 날짜 형식이 올바르지 않습니다 | `month`(YYYY-MM)·`day`(YYYY-MM-DD) 형식 오류 |
 
-## 수확 회차 (Harvest)
-
-| 코드 | HTTP | 사용자 메시지 | 발생 상황 |
-|------|------|--------------|-----------|
-| `E_HARVEST_ROUND_NOT_FOUND` | 404 | 회차를 찾을 수 없습니다 | 존재하지 않는 회차 조회·지급·삭제 |
-| `E_HARVEST_ALREADY_PAID` | 409 | 이미 지급 완료된 회차입니다 | paid 회차를 다시 지급 처리 |
-| `E_HARVEST_INVALID_MONTH` | 400 | month는 YYYY-MM 형식이어야 합니다 | 잘못된 month 쿼리 값 |
-| `E_HARVEST_ROUND_NOT_ENDED` | 409 | 회차 종료일 다음 날부터 지급할 수 있습니다 | 종료일(KST) 당일 이전에 지급 처리 |
-| `E_HARVEST_ROUND_PAID_DELETE` | 409 | 지급 완료된 회차는 force=true 로만 삭제할 수 있습니다 | force 없이 paid 회차 삭제 |

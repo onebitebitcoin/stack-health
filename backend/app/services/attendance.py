@@ -7,7 +7,7 @@
 - 오렌지는 저장하지 않는다. 출석 행과 posts.attendance_id 에서 매번 계산한다.
   그래서 게시물을 지우면 그날의 인증 오렌지도 함께 빠진다.
 
-주간 1,008개 배분(services/harvest.py)을 대신한다.
+주간 1,008개 배분(삭제된 services/harvest.py)을 대신한다. harvest_* 테이블은 다음 배포의 contract 마이그레이션으로 지운다.
 """
 
 from __future__ import annotations
@@ -153,15 +153,21 @@ def proof_ids(db: Session, attendance_ids: list[int], public_only: bool = False)
     return {row[0] for row in query.distinct().all()}
 
 
-def orange_total(db: Session, user_id: int) -> int:
-    days = db.query(func.count(Attendance.id)).filter(Attendance.user_id == user_id).scalar() or 0
-    proofs = (
-        db.query(func.count(func.distinct(Post.attendance_id)))
-        .filter(Post.user_id == user_id, Post.attendance_id.isnot(None))
-        .scalar()
-        or 0
-    )
-    return days + proofs
+def orange_total(db: Session, user_id: int, start: date | None = None, end: date | None = None) -> int:
+    """출석 일수 + 게시물이 연결된 출석 수. start/end 를 주면 그 기간(양 끝 포함)만 센다."""
+    days_q = db.query(Attendance.id).filter(Attendance.user_id == user_id)
+    if start is not None:
+        days_q = days_q.filter(Attendance.day >= start)
+    if end is not None:
+        days_q = days_q.filter(Attendance.day <= end)
+    ids = [row[0] for row in days_q.all()]
+    return len(ids) + len(proof_ids(db, ids))
+
+
+def week_oranges(db: Session, user_id: int, today: date | None = None) -> int:
+    """이번 주(월~오늘) 받은 오렌지. 프로필 나무의 열매 수로 쓴다."""
+    base = today or today_local()
+    return orange_total(db, user_id, base - timedelta(days=base.weekday()), base)
 
 
 def streak(db: Session, user_id: int, today: date | None = None) -> int:
