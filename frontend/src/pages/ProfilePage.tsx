@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ShieldCheck, Settings, Share2, Bell,
-  ChevronLeft, ChevronRight, Flame, Heart, Eye, MessageCircle, ArrowLeft, Trash2, Pencil,
+  Flame, Heart, Eye, MessageCircle, ArrowLeft, Trash2, Pencil,
   Globe, Lock,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
@@ -17,10 +17,7 @@ import client from '../api/client'
 import { getApiErrorMessage } from '../api/errors'
 import LoadingScreen from '../components/LoadingScreen'
 import UserAvatar from '../components/UserAvatar'
-import { SkeletonCalendarGrid } from '../components/Skeleton'
 import OrangeTreeCard from '../components/OrangeTreeCard'
-
-import { getDaysInMonth, getFirstDayIndex, pad2 } from '../utils/calendar'
 
 
 export default function ProfilePage() {
@@ -30,8 +27,9 @@ export default function ProfilePage() {
   const unreadCount = useUnreadNotifications()
 
   const now = new Date()
-  const [year, setYear] = useState(now.getFullYear())
-  const [month, setMonth] = useState(now.getMonth() + 1)
+  // 연속 일수·이달 출석 일수 카드에 쓰는 이번 달 기록만 받는다.
+  const year = now.getFullYear()
+  const month = now.getMonth() + 1
   const queryClient = useQueryClient()
   const [selectedDate, setSelectedDate] = useState<string | null>(null)
   const [selectedPosts, setSelectedPosts] = useState<HistoryWorkoutPost[]>([])
@@ -43,8 +41,6 @@ export default function ProfilePage() {
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
   const videoItemRefs = useRef<(HTMLDivElement | null)[]>([])
   const pendingScrollIdx = useRef<number>(0)
-
-  const daysOfWeek = t('daysOfWeek', { returnObjects: true }) as string[]
 
   useEffect(() => {
     videoRefs.current = videoRefs.current.slice(0, selectedPosts.length)
@@ -137,7 +133,7 @@ export default function ProfilePage() {
 
   const deleteMutation = useDeletePost()
 
-  const { data: historyData, isLoading: historyLoading } = useQuery<HistoryResponse>({
+  const { data: historyData } = useQuery<HistoryResponse>({
     queryKey: ['history', year, month],
     queryFn: async () => {
       const res = await client.get('/history', { params: { year, month } })
@@ -145,26 +141,6 @@ export default function ProfilePage() {
     },
     enabled: !!user,
   })
-
-  function prevMonth() {
-    if (month === 1) { setYear((y) => y - 1); setMonth(12) }
-    else setMonth((m) => m - 1)
-    setSelectedDate(null)
-  }
-
-  function nextMonth() {
-    const ty = now.getFullYear(), tm = now.getMonth() + 1
-    if (year > ty || (year === ty && month >= tm)) return
-    if (month === 12) { setYear((y) => y + 1); setMonth(1) }
-    else setMonth((m) => m + 1)
-    setSelectedDate(null)
-  }
-
-  function openDay(dateStr: string, posts: HistoryWorkoutPost[]) {
-    setSelectedDate(dateStr)
-    setSelectedPosts(posts)
-    setVideoIdx(0)
-  }
 
   function closeModal() {
     setSelectedDate(null)
@@ -179,17 +155,8 @@ export default function ProfilePage() {
     setVideoIdx(startIdx)
   }
 
-  const totalDays = getDaysInMonth(year, month)
-  const firstIdx = getFirstDayIndex(year, month)
-  const workoutDays = historyData?.workout_days ?? {}
   const streak = historyData?.streak ?? 0
   const totalWorkoutDays = historyData?.total_days ?? 0
-  const isCurrentMonth = year === now.getFullYear() && month === now.getMonth() + 1
-  const todayNum = isCurrentMonth ? now.getDate() : -1
-  const cells: Array<{ day: number | null; dateStr: string | null }> = []
-  for (let i = 0; i < firstIdx; i++) cells.push({ day: null, dateStr: null })
-  for (let d = 1; d <= totalDays; d++) cells.push({ day: d, dateStr: `${year}-${pad2(month)}-${pad2(d)}` })
-  while (cells.length % 7 !== 0) cells.push({ day: null, dateStr: null })
 
   if (isLoading) return <LoadingScreen />
 
@@ -263,95 +230,6 @@ export default function ProfilePage() {
             {t('thisMonthWorkout')} <span className="font-semibold text-theme-primary">{t('workoutDays', { count: totalWorkoutDays })}</span>
           </div>
         </div>
-      </div>
-
-      <div className="mx-4 mb-4">
-        <div className="flex items-center justify-between mb-3">
-          <button
-            onClick={prevMonth}
-            className="flex h-8 w-8 items-center justify-center rounded-pill hover:bg-theme-surface transition-colors"
-          >
-            <ChevronLeft size={20} strokeWidth={2} className="text-theme-primary" />
-          </button>
-          <span className="text-title font-semibold text-theme-primary">
-            {t('calendarYear', { year, month })}
-          </span>
-          <button
-            onClick={nextMonth}
-            disabled={isCurrentMonth}
-            className="flex h-8 w-8 items-center justify-center rounded-pill hover:bg-theme-surface transition-colors disabled:opacity-30"
-          >
-            <ChevronRight size={20} strokeWidth={2} className="text-theme-primary" />
-          </button>
-        </div>
-
-        <div className="grid grid-cols-7 mb-1">
-          {daysOfWeek.map((d) => (
-            <div key={d} className="text-center text-label font-medium text-theme-muted py-1">{d}</div>
-          ))}
-        </div>
-
-        {historyLoading ? (
-          <SkeletonCalendarGrid />
-        ) : (
-          <div className="grid grid-cols-7 gap-1">
-            {cells.map((cell, idx) => {
- if (cell.day === null) return <div key={`empty-${idx}`} className="aspect-square" />
-              const posts = cell.dateStr ? (workoutDays[cell.dateStr] ?? []) : []
-              const hasWorkout = posts.length > 0
-              const isToday = cell.day === todayNum
-
-              if (hasWorkout) {
-                return (
-                  <button
-                    key={cell.dateStr}
-                    onClick={() => openDay(cell.dateStr!, posts)}
-                    aria-label={posts.length > 1 ? t('calendarDayVideos', { day: cell.day, count: posts.length }) : undefined}
-                    className={`aspect-square relative overflow-hidden rounded-card active:scale-95 transition-transform ${isToday ? 'ring-2 ring-accent ring-offset-1 ring-offset-[--bg-page]' : ''}`}
-                  >
-                    {posts[0].thumbnail_url ? (
-                      <img
-                        src={posts[0].thumbnail_url}
-                        alt=""
-                        className="absolute inset-0 h-full w-full object-cover"
-                        loading="lazy"
-                        decoding="async"
-                      />
-                    ) : (
-                      <video
-                        src={posts[0].cdn_url}
-                        className="absolute inset-0 h-full w-full object-cover"
-                        muted playsInline preload="none"
-                      />
-                    )}
-                    <div className="absolute inset-0 bg-black/30" />
-                    <span className="absolute inset-x-0 bottom-0 flex items-center justify-center pb-2 text-label font-bold text-white leading-none">
-                      {cell.day}
-                    </span>
-                    {posts.length > 1 && (
-                      <span
-                        data-testid="calendar-count-badge"
-                        aria-hidden="true"
-                        className="absolute top-1 right-1 flex h-4 min-w-4 items-center justify-center rounded-pill bg-accent px-1 text-eyebrow font-bold leading-none tracking-normal text-white tabular-nums"
-                      >
-                        {posts.length}
-                      </span>
-                    )}
-                  </button>
-                )
-              }
-
-              return (
-                <div
-                  key={cell.dateStr}
-                  className={`aspect-square flex items-center justify-center rounded-card text-body font-medium ${isToday ? 'ring-1 ring-accent text-accent' : 'text-theme-muted'}`}
-                >
-                  {cell.day}
-                </div>
-              )
-            })}
-          </div>
-        )}
       </div>
 
       <div className="mb-6">

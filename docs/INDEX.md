@@ -37,12 +37,12 @@ bitcoiners/
 | 어드민 기능 | `backend/app/routes/admin.py` + `frontend/src/pages/AdminPage.tsx` + `backend/tests/test_admin.py` |
 | 챌린지 (제거됨) | 2026-12-15 화면·API·업로드 연결을 지웠다. `models/challenge.py` 와 `challenges`·`challenge_participations` 테이블, `posts.challenge_id` 컬럼은 배포 창 때문에 남겼고 다음 배포의 contract 마이그레이션에서 DROP 한다. 예전 `/challenges` 링크는 `/` 로 보낸다(`App.tsx`) |
 | 게시물 글 수정 | `PATCH /videos/posts/{id}` (`backend/app/routes/videos.py`, `PostUpdateRequest`) + `frontend/src/pages/PostEditPage.tsx` (`/posts/:id/edit`) |
-| 게시물 공개 범위 (공개/비공개) | `posts.visibility` 컬럼 + `backend/app/services/post_visibility.py`(판정 단일 원본) + `backend/app/routes/{feed,users,comments,videos}.py` 필터 + `backend/app/main.py`(비공개는 OG 태그를 만들지 않는다) + 업로드 선택 `frontend/src/pages/upload/StepMeta.tsx`, 사후 전환 `frontend/src/pages/{ProfilePage,PostEditPage}.tsx` + `backend/tests/test_post_visibility.py`. **비공개는 챌린지 개설자의 검증 화면(`GET /challenges/{id}/videos`)과 내 기록(캘린더·오렌지 나무·`/users/me/stats`)에서는 빠지지 않는다** — 의도된 예외이니 필터를 추가하지 마라 |
+| 게시물 공개 범위 (공개/비공개) | `posts.visibility` 컬럼 + `backend/app/services/post_visibility.py`(판정 단일 원본) + `backend/app/routes/{feed,users,comments,videos}.py` 필터 + `backend/app/main.py`(비공개는 OG 태그를 만들지 않는다) + 업로드 선택 `frontend/src/pages/upload/StepMeta.tsx`, 사후 전환 `frontend/src/pages/{ProfilePage,PostEditPage}.tsx` + `backend/tests/test_post_visibility.py`. **비공개는 챌린지 개설자의 검증 화면(`GET /challenges/{id}/videos`)과 내 기록(출석 달력의 내 영상 썸네일·오렌지 나무·`/users/me/stats`)에서는 빠지지 않는다** — 의도된 예외이니 필터를 추가하지 마라 |
 | 피드·공개 프로필 정렬 순서 | `posts.published_at`(공개된 시각) + `post_visibility.publish_order_key()`(정렬식 단일 원본, `COALESCE(published_at, created_at)`). **업로드 시각(`created_at`)으로 정렬하지 마라** — 비공개로 올려 둔 영상을 나중에 공개하면 과거 업로드 위치에 묻힌다. `published_at` 은 처음 공개되는 순간 한 번만 적고 이후 바꾸지 않는다(공개·비공개를 반복해 피드 상단을 다시 차지하는 것을 막는다). 피드 커서는 post_id 를 그대로 쓰되 `(공개 시각, id)` 복합 키로 이어 붙인다 — `backend/app/routes/feed.py` |
 | 팔로우 | `backend/app/models/follow.py` + `app/routes/users.py`(follow/followers/following) + `frontend/src/pages/{UserProfilePage,FollowListPage}.tsx` |
 | 알림 (인앱) | `backend/app/models/notification.py` + `app/services/notification.py` + `app/routes/notifications.py` + `frontend/src/pages/NotificationsPage.tsx`(`/notifications`) + `frontend/src/hooks/useUnreadNotifications.ts` |
 | 친구 초대 (referral) | `backend/app/services/referral.py` + `users.referral_code/referred_by_id` + `GET /users/me/referral` + `frontend/src/pages/InvitePage.tsx` (`/invite`), `?ref=` 캡처는 `App.tsx` |
-| 출석·오렌지 | 하루 한 번 출석(활동 5개) + 같은 날 영상·사진 인증, 오렌지는 저장하지 않고 계산(출석 1 + 인증 1) — `backend/app/{models,services,routes,schemas}/attendance.py` + `posts.attendance_id` + 마이그레이션 `a1c2e3f4b5d6`(지난 게시물로 출석 백필) + 피드 `?activity=` 필터(`routes/feed.py`) + `frontend/src/pages/attendance/` + `frontend/src/constants/activity.ts`(활동 목록, 백엔드 `ACTIVITIES` 와 같은 순서). 규칙과 바꾼 이유는 `docs/orange-tree.md` |
+| 출석·오렌지 | 하루 한 번 출석(활동 5개) + 같은 날 영상·사진 인증, 오렌지는 저장하지 않고 계산(출석 1 + 인증 1) — `backend/app/{models,services,routes,schemas}/attendance.py` + `posts.attendance_id` + 마이그레이션 `a1c2e3f4b5d6`(지난 게시물로 출석 백필) + `frontend/src/pages/attendance/`(달력 칸에 `/history` 의 내 인증 영상 썸네일을 깐다: `useMyMonthVideos.ts`, `MyDayVideos.tsx`) + `frontend/src/constants/activity.ts`(활동 목록, 백엔드 `ACTIVITIES` 와 같은 순서). 규칙과 바꾼 이유는 `docs/orange-tree.md` |
 | BTC 시세 | `backend/app/services/btc_price.py`(CoinGecko 시세·Redis 캐시) + `posts.btc_price_krw`(기록 시점 가격 박제, 업로드 시 저장만 하고 현재 화면에서는 쓰지 않음) |
 | 설문 기능 | `backend/app/{models,schemas,routes}/survey.py` + `frontend/src/pages/SurveyPage.tsx` + `AdminSurveys*.tsx` |
 | 배포/인프라 | `scripts/deploy.sh` + `Dockerfile` + `CLAUDE.md`(blue-green 주의사항) |
@@ -74,7 +74,7 @@ bitcoiners/
 
 - **진입점**: `src/main.tsx` → `src/App.tsx` (React Router 라우팅 + RequireAuth)
 - **SPA 라우트 → 페이지** (`src/pages/`):
-  - `/` AttendanceHomePage(`pages/attendance/`), `/videos` FeedPage(쇼츠 + 활동 필터), `/upload` UploadPage(+`upload/Step*.tsx`), `/profile` ProfilePage
+  - `/` AttendanceHomePage(`pages/attendance/`), `/videos` FeedPage(쇼츠), `/upload` UploadPage(+`upload/Step*.tsx`), `/profile` ProfilePage
   - `/login` LoginPage (`/login/lightning` `/login/email` `/login/register`)
   - `/survey/:slug` SurveyPage (공개 익명 설문, 비로그인 접근)
   - `/admin/surveys` AdminSurveysListPage / `/admin/surveys/new` & `/:id/edit` AdminSurveyEditorPage / `/:id/responses` AdminSurveyResponsesPage

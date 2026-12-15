@@ -5,6 +5,7 @@ import { attendanceKeys, fetchCalendar } from '../../api/attendance'
 import { useAuthStore } from '../../store/auth'
 import { getDaysInMonth, getFirstDayIndex, pad2 } from '../../utils/calendar'
 import { shiftMonth } from './dates'
+import { useMyMonthVideos } from './useMyMonthVideos'
 
 interface Props {
   /** YYYY-MM */
@@ -16,12 +17,13 @@ interface Props {
   onSelectDay: (day: string) => void
 }
 
-// 날짜 아래 숫자는 그날 출석한 사람 수(나 포함), 내가 출석한 날은 오렌지가 달린다. 주는 월요일에 시작한다.
+// 내가 출석한 날은 오렌지가 달리고, 인증 영상을 올린 날은 그 영상 썸네일이 칸 배경에 깔린다. 주는 월요일에 시작한다.
 export default function AttendanceCalendar({ month, today, selectedDay, onMonthChange, onSelectDay }: Props) {
   const { t } = useTranslation('attendance')
   const userId = useAuthStore((s) => s.user?.id ?? null)
   const query = useQuery({ queryKey: attendanceKeys.calendar(month, userId), queryFn: () => fetchCalendar(month) })
   const [year, mon] = month.split('-').map(Number)
+  const myVideos = useMyMonthVideos(month)
   const byDay = new Map((query.data?.days ?? []).map((d) => [d.day, d]))
   const myCount = (query.data?.days ?? []).filter((d) => d.mine).length
   const weekdays = t('weekdays', { returnObjects: true }) as string[]
@@ -79,6 +81,7 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
             const info = byDay.get(iso)
             const future = iso > today
             const selected = iso === selectedDay
+            const thumb = myVideos[iso]?.[0]
             return (
               <button
                 key={iso}
@@ -87,16 +90,26 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
                 onClick={() => onSelectDay(iso)}
                 aria-pressed={selected}
                 aria-label={t(info?.mine ? 'dayAriaMine' : 'dayAria', { month: mon, day: d })}
-                className={`flex h-[52px] flex-col items-center justify-center gap-1 rounded-[10px] ${selected ? 'bg-theme-surface2' : ''}`}
+                className={`relative flex h-[52px] flex-col items-center justify-center gap-1 overflow-hidden rounded-[10px] ${selected ? 'bg-theme-surface2 ring-2 ring-accent' : ''}`}
               >
+                {thumb && (
+                  <>
+                    {thumb.thumbnail_url ? (
+                      <img src={thumb.thumbnail_url} alt="" className="absolute inset-0 h-full w-full object-cover" loading="lazy" decoding="async" data-testid="calendar-thumb" />
+                    ) : (
+                      <video src={thumb.cdn_url} className="absolute inset-0 h-full w-full object-cover" muted playsInline preload="metadata" data-testid="calendar-thumb" />
+                    )}
+                    <span className="absolute inset-0 bg-black/40" />
+                  </>
+                )}
                 <span
-                  className={`flex h-[18px] min-w-[22px] items-center justify-center rounded-pill px-1 text-label font-semibold ${
-                    iso === today ? 'bg-theme-primary text-theme-page' : future ? 'text-theme-muted opacity-40' : info?.mine ? 'text-theme-primary' : 'text-theme-muted'
+                  className={`relative flex h-[18px] min-w-[22px] items-center justify-center rounded-pill px-1 text-label font-semibold ${
+                    iso === today ? 'bg-theme-primary text-theme-page' : thumb ? 'text-white' : future ? 'text-theme-muted opacity-40' : info?.mine ? 'text-theme-primary' : 'text-theme-muted'
                   }`}
                 >
                   {d}
                 </span>
-                <span className="flex h-[26px] w-[26px] items-center justify-center">
+                <span className="relative flex h-[26px] w-[26px] items-center justify-center">
                   {info?.mine ? (
                     <img src="/favicon.svg" alt="" width={26} height={26} data-testid="calendar-orange" />
                   ) : !future ? (

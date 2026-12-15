@@ -56,5 +56,7 @@
   "retry": "다시 시도",
   "loginTitle": "로그인하고 오늘 출석하기",
   "loginSubtitle": "출석하면 오렌지 1개, 영상·사진으로 인증하면 1개 더 받아요.",
-  "loginCta": "로그인"
+  "loginCta": "로그인",
+  "myDayVideos": "내 인증 영상",
+  "openMyVideo": "내 인증 영상 보기"
 }

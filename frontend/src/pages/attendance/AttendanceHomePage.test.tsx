@@ -15,7 +15,7 @@ vi.mock('react-hot-toast', () => ({
 }))
 let token: string | null = 'tok'
 vi.mock('../../store/auth', () => ({
-  useAuthStore: (sel: (s: unknown) => unknown) => sel({ token }),
+  useAuthStore: (sel: (s: unknown) => unknown) => sel({ token, user: token ? { id: 1 } : null }),
 }))
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -50,6 +50,13 @@ function mockApi(today: AttendanceToday) {
         data: { data: { day, total: 1, next_offset: null, records: [
           { user_id: 9, username: `runner-${day}`, avatar_url: null, profile_color: null, activities: ['운동'], memo: '5km', has_proof: true, is_me: false },
         ] } },
+      })
+    }
+    if (url === '/history') {
+      return Promise.resolve({
+        data: { data: { year: 2026, month: 12, streak: 1, total_days: 1, workout_days: {
+          '2026-12-14': [{ id: 77, cdn_url: 'https://cdn.test/77.mp4', thumbnail_url: 'https://cdn.test/77.jpg', like_count: 0, view_count: 0, caption: null }],
+        } } },
       })
     }
     return Promise.reject(new Error(`unexpected ${url}`))
@@ -140,6 +147,18 @@ describe('AttendanceHomePage', () => {
     await userEvent.click(within(calendar).getByRole('button', { name: /12월 14일, 나도 출석/ }))
     expect(await screen.findByText('12월 14일 출석 기록')).toBeInTheDocument()
     expect(await screen.findByText('runner-2026-12-14')).toBeInTheDocument()
+  })
+
+  it('인증 영상을 올린 날은 달력 칸에 썸네일이 깔리고, 그날을 고르면 내 영상으로 가는 링크가 나온다', async () => {
+    mockApi(BASE)
+    renderPage()
+    const calendar = await screen.findByTestId('attendance-calendar')
+    const day14 = await within(calendar).findByRole('button', { name: /12월 14일, 나도 출석/ })
+    await waitFor(() => expect(within(day14).getByTestId('calendar-thumb')).toHaveAttribute('src', 'https://cdn.test/77.jpg'))
+    expect(screen.queryByRole('link', { name: '내 인증 영상 보기' })).not.toBeInTheDocument()
+
+    await userEvent.click(day14)
+    expect(await screen.findByRole('link', { name: '내 인증 영상 보기' })).toHaveAttribute('href', '/posts/77')
   })
 
   it('로그인하지 않았으면 출석 대신 로그인 안내를 보여 준다', async () => {
