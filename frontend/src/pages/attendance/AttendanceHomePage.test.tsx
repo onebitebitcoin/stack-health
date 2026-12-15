@@ -149,16 +149,12 @@ describe('AttendanceHomePage', () => {
     expect(await screen.findByText('runner-2026-12-14')).toBeInTheDocument()
   })
 
-  it('인증 영상을 올린 날은 달력 칸에 썸네일이 깔리고, 그날을 고르면 내 영상으로 가는 링크가 나온다', async () => {
+  it('인증 영상을 올린 날은 달력 칸에 그 영상 썸네일이 깔린다', async () => {
     mockApi(BASE)
     renderPage()
     const calendar = await screen.findByTestId('attendance-calendar')
     const day14 = await within(calendar).findByRole('button', { name: /12월 14일, 나도 출석/ })
     await waitFor(() => expect(within(day14).getByTestId('calendar-thumb')).toHaveAttribute('src', 'https://cdn.test/77.jpg'))
-    expect(screen.queryByRole('link', { name: '내 인증 영상 보기' })).not.toBeInTheDocument()
-
-    await userEvent.click(day14)
-    expect(await screen.findByRole('link', { name: '내 인증 영상 보기' })).toHaveAttribute('href', '/posts/77')
   })
 
   it('로그인하지 않았으면 출석 대신 로그인 안내를 보여 준다', async () => {

@@ -56,7 +56,5 @@
   "retry": "Retry",
   "loginTitle": "Log in to check in today",
   "loginSubtitle": "Check in for 1 orange, prove it with a video or photo for 1 more.",
-  "loginCta": "Log in",
-  "myDayVideos": "My proof videos",
-  "openMyVideo": "Open my proof video"
+  "loginCta": "Log in"
 }

@@ -13,8 +13,6 @@ import { useAuthStore } from '../../store/auth'
 import ActivityPicker from './ActivityPicker'
 import AttendanceCalendar from './AttendanceCalendar'
 import DayRecordList from './DayRecordList'
-import MyDayVideos from './MyDayVideos'
-import { useMyMonthVideos } from './useMyMonthVideos'
 import ProofUploadButton from './ProofUploadButton'
 import { SERVICE_TZ, kstToday } from './dates'
 
@@ -35,7 +33,6 @@ export default function AttendanceHomePage() {
   const [memo, setMemo] = useState('')
   const [month, setMonth] = useState(today.slice(0, 7))
   const [selectedDay, setSelectedDay] = useState(today)
-  const myVideos = useMyMonthVideos(selectedDay.slice(0, 7))
 
   const mutation = useMutation({
     mutationFn: () => checkIn(picked, memo),
@@ -196,7 +193,6 @@ export default function AttendanceHomePage() {
           onMonthChange={setMonth}
           onSelectDay={setSelectedDay}
         />
-        <MyDayVideos posts={myVideos[selectedDay] ?? []} />
         <DayRecordList day={selectedDay} today={today} />
       </div>
     </div>
