@@ -17,7 +17,8 @@ interface Props {
   onSelectDay: (day: string) => void
 }
 
-// 내가 출석한 날은 오렌지가 달리고, 인증 영상을 올린 날은 그 영상 썸네일이 칸 배경에 깔린다. 주는 월요일에 시작한다.
+// 날짜 아래 숫자는 그날 출석한 사람 수(나 포함)다. 내가 출석한 날은 오렌지가 달리고,
+// 인증 영상을 올린 날은 그 영상 썸네일이 칸 배경에 깔린다. 주는 월요일에 시작한다.
 export default function AttendanceCalendar({ month, today, selectedDay, onMonthChange, onSelectDay }: Props) {
   const { t } = useTranslation('attendance')
   const userId = useAuthStore((s) => s.user?.id ?? null)
@@ -63,6 +64,7 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
           <img src="/favicon.svg" alt="" width={14} height={14} />
           {t('legendMine')}
         </span>
+        <span>{t('legendCount')}</span>
       </div>
 
       {query.isError ? (
@@ -82,6 +84,7 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
             const future = iso > today
             const selected = iso === selectedDay
             const thumb = myVideos[iso]?.[0]
+            const count = info?.count ?? 0
             return (
               <button
                 key={iso}
@@ -89,8 +92,8 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
                 disabled={future}
                 onClick={() => onSelectDay(iso)}
                 aria-pressed={selected}
-                aria-label={t(info?.mine ? 'dayAriaMine' : 'dayAria', { month: mon, day: d })}
-                className={`relative flex h-[52px] flex-col items-center justify-center gap-1 overflow-hidden rounded-[10px] ${selected ? 'bg-theme-surface2 ring-2 ring-accent' : ''}`}
+                aria-label={t(info?.mine ? 'dayAriaMine' : 'dayAria', { month: mon, day: d, count })}
+                className={`relative flex h-[66px] flex-col items-center justify-center gap-1 overflow-hidden rounded-[10px] ${selected ? 'bg-theme-surface2 ring-2 ring-accent' : ''}`}
               >
                 {thumb && (
                   <>
@@ -115,6 +118,9 @@ export default function AttendanceCalendar({ month, today, selectedDay, onMonthC
                   ) : !future ? (
                     <span className="h-1.5 w-1.5 rounded-pill bg-theme-border" />
                   ) : null}
+                </span>
+                <span className={`relative h-4 text-eyebrow leading-4 tracking-normal tabular-nums ${thumb ? 'text-white' : selected ? 'text-accent-text' : 'text-theme-muted'}`}>
+                  {future || count === 0 ? '' : t('countPeople', { count })}
                 </span>
               </button>
             )
