@@ -143,3 +143,28 @@ def test_view_dedup_same_user_same_day(client: TestClient) -> None:
     found = next((p for p in posts if p["id"] == post["id"]), None)
     assert found is not None
     assert found["view_count"] == 1
+
+
+def test_feed_start_begins_at_that_post_and_continues_older(client: TestClient) -> None:
+    token, user = _make_user(client, "s@x.com", "users")
+    ids = []
+    for i in range(4):
+        with patch("app.routes.videos.r2_service.get_cdn_url", return_value=f"https://cdn/s{i}.mp4"):
+            res = client.post("/api/v1/videos/confirm", json={
+                "r2_key": f"videos/{user['id']}/s{i}.mp4", "duration_sec": 15,
+            }, headers=_auth(token))
+        ids.append(res.json()["data"]["post"]["id"])
+    newest_first = sorted(ids, reverse=True)
+
+    data = client.get(f"/api/v1/feed?start={newest_first[1]}&limit=2").json()["data"]
+    assert [p["id"] for p in data["posts"]] == newest_first[1:3]
+
+    rest = client.get(f"/api/v1/feed?cursor={data['next_cursor']}&limit=2").json()["data"]
+    assert [p["id"] for p in rest["posts"]] == newest_first[3:]
+
+
+def test_feed_start_unknown_post_falls_back_to_top(client: TestClient) -> None:
+    token, user = _make_user(client, "u@x.com", "useru")
+    post = _create_post(client, token, user["id"])
+    data = client.get("/api/v1/feed?start=999999").json()["data"]
+    assert data["posts"][0]["id"] == post["id"]

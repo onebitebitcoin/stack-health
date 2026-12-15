@@ -166,6 +166,21 @@ def test_day_records_me_first_and_private_proof_hidden_from_others(client: TestC
     assert total == 2
     assert records[0].is_me and records[0].has_proof  # 내 비공개 영상은 내게는 인증으로 보인다
     assert not records[1].has_proof  # 남의 비공개 영상은 숨긴다
+    # 비공개 영상은 인증 탭에 나오지 않으므로 내 것이라도 열 영상이 없다
+    assert records[0].proof_post_id is None and records[1].proof_post_id is None
+
+
+def test_day_records_proof_post_id_is_first_public_post(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    noon = datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc)
+    private = _post(db, uid, noon, visibility="private")
+    first = _post(db, uid, noon.replace(hour=4))
+    second = _post(db, uid, noon.replace(hour=5))
+    for post in (private, first, second):
+        svc.link_post(db, post)
+
+    records, _ = svc.day_records(db, TODAY, None, limit=10, offset=0)
+    assert records[0].proof_post_id == first.id
 
 
 def test_banned_users_excluded_from_calendar_and_day(client: TestClient, db: Session) -> None:
@@ -243,6 +258,7 @@ def test_api_calendar_and_day(client: TestClient) -> None:
 
     day = client.get("/api/v1/attendance/days/2026-12-15", headers=_auth(token)).json()["data"]
     assert day["total"] == 1 and day["records"][0]["is_me"] and day["next_offset"] is None
+    assert day["records"][0]["proof_post_id"] is None
     assert set(day) == {"total", "records", "next_offset"}
 
     assert client.get("/api/v1/attendance/calendar?month=2026-13").status_code == 400

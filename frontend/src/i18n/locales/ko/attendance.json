@@ -59,5 +59,6 @@
   "loginCta": "로그인",
   "todoTitle": "오늘 아직 출석 전이에요",
   "todoCta": "오늘 출석하기",
-  "back": "뒤로"
+  "back": "뒤로",
+  "openProof": "{{name}}의 인증 영상 보기"
 }

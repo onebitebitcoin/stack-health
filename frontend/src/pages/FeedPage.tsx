@@ -1,5 +1,6 @@
 import { useState, useRef, useCallback, useEffect, useMemo } from 'react'
 import { useInfiniteQuery } from '@tanstack/react-query'
+import { useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import client from '../api/client'
 import type { FeedResponse } from '../api/types'
@@ -11,8 +12,9 @@ import LogoMark from '../components/LogoMark'
 import { useUiStore } from '../store/ui'
 import { useAuthStore } from '../store/auth'
 
-async function fetchFeed(cursor: number | undefined): Promise<FeedResponse> {
-  const params = cursor ? { cursor } : {}
+// start: 출석 목록에서 누른 영상. 그 영상부터 보여 준다(다음 페이지부터는 cursor 로 이어진다).
+async function fetchFeed(cursor: number | undefined, start: number | undefined): Promise<FeedResponse> {
+  const params = cursor ? { cursor } : start ? { start } : {}
   const res = await client.get<{ data: FeedResponse }>('/feed', { params })
   return res.data.data
 }
@@ -20,6 +22,9 @@ async function fetchFeed(cursor: number | undefined): Promise<FeedResponse> {
 export default function FeedPage() {
   const { t } = useTranslation('feed')
   const userId = useAuthStore((s) => s.user?.id)
+  const [searchParams] = useSearchParams()
+  const startParam = Number(searchParams.get('post'))
+  const start = Number.isInteger(startParam) && startParam > 0 ? startParam : undefined
   const [activeIndex, setActiveIndex] = useState(0)
   const [showLogin, setShowLogin] = useState(false)
   const [isMuted, setIsMuted] = useState(true)
@@ -33,8 +38,8 @@ export default function FeedPage() {
   const { data, fetchNextPage, hasNextPage, isLoading } = useInfiniteQuery({
     // 로그인 사용자가 바뀌면(로그인/로그아웃/계정 전환) 이전 사용자의 캐시(is_liked 등)가
     // 그대로 보이지 않도록 사용자 id를 키에 포함한다.
-    queryKey: ['feed', userId ?? 'anon'],
-    queryFn: ({ pageParam }) => fetchFeed(pageParam as number | undefined),
+    queryKey: ['feed', userId ?? 'anon', start ?? 'top'],
+    queryFn: ({ pageParam }) => fetchFeed(pageParam as number | undefined, start),
     initialPageParam: undefined as number | undefined,
     getNextPageParam: (last) => last.next_cursor ?? undefined,
   })

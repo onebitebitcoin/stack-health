@@ -258,6 +258,8 @@ export interface AttendanceRecord {
   activities: string[]
   memo: string | null
   has_proof: boolean
+  /** 인증 탭에서 열 수 있는 그날 인증 영상. 비공개 영상뿐이면 null */
+  proof_post_id: number | null
   is_me: boolean
 }
 

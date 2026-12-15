@@ -22,6 +22,7 @@ from sqlalchemy.orm import Session
 from app.models.attendance import Attendance
 from app.models.post import Post
 from app.models.user import User
+from app.models.video import Video
 from app.services.post_visibility import PUBLIC
 from app.services.timeframe import SERVICE_TZ, now_local
 
@@ -52,6 +53,8 @@ class DayRecord:
     activities: list[str]
     memo: str | None
     has_proof: bool
+    # 인증 탭(/videos)에서 열 수 있는 그날 인증 영상. 비공개뿐이면 None 이다(인증 탭에 나오지 않는다).
+    proof_post_id: int | None
     is_me: bool
 
 
@@ -163,6 +166,20 @@ def proof_ids(db: Session, attendance_ids: list[int], public_only: bool = False)
     return {row[0] for row in query.distinct().all()}
 
 
+def feed_post_ids(db: Session, attendance_ids: list[int]) -> dict[int, int]:
+    """출석 id → 인증 탭에 나오는 그날 첫 게시물 id. 피드와 같은 조건(공개 + 처리 완료 영상)으로 고른다."""
+    if not attendance_ids:
+        return {}
+    rows = (
+        db.query(Post.attendance_id, func.min(Post.id))
+        .join(Video, Video.id == Post.video_id)
+        .filter(Post.attendance_id.in_(attendance_ids), Post.visibility == PUBLIC, Video.status == "active")
+        .group_by(Post.attendance_id)
+        .all()
+    )
+    return {att_id: post_id for att_id, post_id in rows}
+
+
 def orange_total(db: Session, user_id: int, start: date | None = None, end: date | None = None) -> int:
     """출석 일수 + 게시물이 연결된 출석 수. start/end 를 주면 그 기간(양 끝 포함)만 센다."""
     days_q = db.query(Attendance.id).filter(Attendance.user_id == user_id)
@@ -222,6 +239,7 @@ def day_records(
     ids = [att.id for att, _ in rows]
     any_proof = proof_ids(db, ids)
     public_proof = proof_ids(db, ids, public_only=True)
+    feed_posts = feed_post_ids(db, ids)
     records = []
     for att, user in rows:
         is_me = att.user_id == viewer_id
@@ -235,6 +253,7 @@ def day_records(
                 memo=att.memo,
                 # 비공개 게시물은 본인에게만 인증으로 보인다.
                 has_proof=att.id in (any_proof if is_me else public_proof),
+                proof_post_id=feed_posts.get(att.id),
                 is_me=is_me,
             )
         )

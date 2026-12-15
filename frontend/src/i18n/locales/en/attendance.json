@@ -59,5 +59,6 @@
   "loginCta": "Log in",
   "todoTitle": "You haven't checked in today",
   "todoCta": "Check in today",
-  "back": "Back"
+  "back": "Back",
+  "openProof": "Watch {{name}}'s proof video"
 }

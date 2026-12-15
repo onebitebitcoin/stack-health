@@ -64,6 +64,7 @@ def _post_to_schema(
 @router.get("")
 def get_feed(
     cursor: int | None = None,
+    start: int | None = None,
     limit: int = 10,
     db: Session = Depends(get_db),
     current_user: User | None = Depends(get_optional_user),
@@ -79,6 +80,22 @@ def get_feed(
         .options(selectinload(Post.video), selectinload(Post.user))
         .order_by(order_key.desc(), Post.id.desc())
     )
+    if cursor is None and start is not None:
+        # 출석 목록에서 누른 영상부터 보여 준다. 그 영상을 포함해 아래(더 오래된) 쪽으로 이어진다.
+        # 피드에 없는 영상(비공개·삭제)이면 무시하고 처음부터 보여 준다.
+        start_row = (
+            db.query(order_key.label("order_key"))
+            .join(Post.video)
+            .filter(Post.id == start, Post.visibility == PUBLIC, Video.status == "active")
+            .first()
+        )
+        if start_row is not None:
+            query = query.filter(
+                or_(
+                    order_key < start_row.order_key,
+                    and_(order_key == start_row.order_key, Post.id <= start),
+                )
+            )
     if cursor is not None:
         # 커서는 직전 페이지의 마지막 post_id 그대로다(프론트 계약 변경 없음).
         # 정렬 키가 시각이라 같은 시각에 걸친 게시물이 잘리거나 겹치지 않도록

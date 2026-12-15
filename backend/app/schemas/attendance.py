@@ -37,4 +37,5 @@ class DayRecordSchema(BaseModel):
     activities: list[str]
     memo: str | None
     has_proof: bool
+    proof_post_id: int | None
     is_me: bool

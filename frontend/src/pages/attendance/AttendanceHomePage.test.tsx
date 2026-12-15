@@ -46,7 +46,7 @@ function mockApi(today: AttendanceToday) {
       const day = url.split('/').pop()
       return Promise.resolve({
         data: { data: { total: 1, next_offset: null, records: [
-          { user_id: 9, username: `runner-${day}`, avatar_url: null, profile_color: null, activities: ['운동'], memo: '5km', has_proof: true, is_me: false },
+          { user_id: 9, username: `runner-${day}`, avatar_url: null, profile_color: null, activities: ['운동'], memo: '5km', has_proof: true, proof_post_id: 55, is_me: false },
         ] } },
       })
     }
@@ -110,6 +110,12 @@ describe('AttendanceHomePage', () => {
     await userEvent.click(within(calendar).getByRole('button', { name: /12월 14일, 3명 출석, 나도 출석/ }))
     expect(await screen.findByText('12월 14일 출석 기록')).toBeInTheDocument()
     expect(await screen.findByText('runner-2026-12-14')).toBeInTheDocument()
+  })
+
+  it('인증 영상이 있는 사람을 누르면 인증 탭의 그 영상으로 간다', async () => {
+    mockApi(BASE)
+    renderPage()
+    expect(await screen.findByRole('link', { name: 'runner-2026-12-15의 인증 영상 보기' })).toHaveAttribute('href', '/videos?post=55')
   })
 
   it('인증 영상을 올린 날은 달력 칸에 그 영상 썸네일이 깔린다', async () => {
