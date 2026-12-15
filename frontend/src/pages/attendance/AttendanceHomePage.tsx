@@ -31,7 +31,7 @@ export default function AttendanceHomePage() {
       <div className="mx-auto flex max-w-[480px] flex-col gap-6 px-4 pb-8">
         <header className="flex h-14 items-center">
           <div className="flex items-center gap-2">
-            <LogoMark size={24} aria-hidden="true" />
+            <LogoMark size={24} className="text-accent" aria-hidden="true" />
             <span className="font-display text-lead font-bold">Orange Story</span>
           </div>
         </header>
