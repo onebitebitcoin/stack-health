@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
-import { Check, Flame } from 'lucide-react'
+import { Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Link } from 'react-router-dom'
 import { attendanceKeys, fetchToday } from '../../api/attendance'
@@ -29,17 +29,11 @@ export default function AttendanceHomePage() {
   return (
     <div className="min-h-[100dvh] bg-theme-page pb-nav-safe text-theme-primary">
       <div className="mx-auto flex max-w-[480px] flex-col gap-6 px-4 pb-8">
-        <header className="flex h-14 items-center justify-between">
+        <header className="flex h-14 items-center">
           <div className="flex items-center gap-2">
             <LogoMark size={24} aria-hidden="true" />
             <span className="font-display text-lead font-bold">Orange Story</span>
           </div>
-          {status && status.streak > 0 && (
-            <span className="inline-flex items-center gap-1 rounded-pill bg-accent/15 px-3 py-1 text-label font-semibold text-accent-text">
-              <Flame size={14} aria-hidden="true" />
-              {t('streak', { count: status.streak })}
-            </span>
-          )}
         </header>
 
         {!token && (

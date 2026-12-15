@@ -32,7 +32,6 @@
   "checkInSuccess": "Checked in. +1 orange",
   "checkInUpdated": "Check-in updated",
   "checkInFailed": "Couldn't check in. Please try again shortly",
-  "streak": "{{count}}-day streak",
   "doneTitle": "Checked in today",
   "doneSummary": "{{activities}} · {{oranges}} oranges today",
   "edit": "Edit",

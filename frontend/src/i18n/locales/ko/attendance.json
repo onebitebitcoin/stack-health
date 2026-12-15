@@ -32,7 +32,6 @@
   "checkInSuccess": "출석했어요. 오렌지 +1",
   "checkInUpdated": "출석 내용을 바꿨어요",
   "checkInFailed": "출석하지 못했어요. 잠시 후 다시 시도해 주세요",
-  "streak": "{{count}}일 연속",
   "doneTitle": "오늘 출석 완료",
   "doneSummary": "{{activities}} · 오늘 오렌지 {{oranges}}개",
   "edit": "수정",
