@@ -88,5 +88,5 @@
   "orangeWeekEmpty": "출석하면 이번 주 열매가 열려요",
   "orangeHelpCheckIn": "하루 한 번 출석하면 오렌지 1개를 받아요.",
   "orangeHelpProof": "같은 날 영상·사진으로 인증하면 1개 더 받아요. 하루 최대 2개예요.",
-  "orangeHelpTree": "나무 열매는 이번 주(월~일)에 받은 오렌지예요."
+  "orangeHelpTree": "나무 열매는 이번 주(일~토)에 받은 오렌지예요."
 }

@@ -192,9 +192,10 @@ def orange_total(db: Session, user_id: int, start: date | None = None, end: date
 
 
 def week_oranges(db: Session, user_id: int, today: date | None = None) -> int:
-    """이번 주(월~오늘) 받은 오렌지. 프로필 나무의 열매 수로 쓴다."""
+    """이번 주(일~오늘) 받은 오렌지. 프로필 나무의 열매 수로 쓴다. 출석 달력과 같이 일요일에 주가 시작한다."""
     base = today or today_local()
-    return orange_total(db, user_id, base - timedelta(days=base.weekday()), base)
+    days_since_sunday = (base.weekday() + 1) % 7  # weekday(): 월=0 … 일=6
+    return orange_total(db, user_id, base - timedelta(days=days_since_sunday), base)
 
 
 def month_bounds(year: int, month: int) -> tuple[date, date]:
