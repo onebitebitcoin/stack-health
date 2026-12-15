@@ -32,6 +32,7 @@ from app.schemas.video import (
     PresignedUrlResponse,
     SubtitleLanguage,
 )
+from app.services import attendance as attendance_service
 from app.services import r2 as r2_service
 from app.services.btc_price import get_btc_price_krw
 from app.services.subtitles import sanitize_srt
@@ -209,6 +210,7 @@ def confirm_upload(
     )
     db.add(post)
     db.flush()
+    attendance_service.link_post(db, post)
 
     if req.challenge_id:
         increment_challenge_upload(db, current_user.id, req.challenge_id)

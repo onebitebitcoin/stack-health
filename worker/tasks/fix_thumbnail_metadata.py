@@ -68,6 +68,7 @@ def _recompress(r2, key: str) -> None:
 
 
 def run_fix() -> None:
+    from app.models.attendance import Attendance  # noqa: F401 — posts.attendance_id FK 대상 테이블 등록
     from app.models.post import Post
 
     connect_args = {"check_same_thread": False} if "sqlite" in DATABASE_URL else {}

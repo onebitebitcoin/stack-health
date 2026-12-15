@@ -21,6 +21,7 @@ logger = logging.getLogger(__name__)
 
 
 def run_backfill() -> None:
+    from app.models.attendance import Attendance  # noqa: F401 — posts.attendance_id FK 대상 테이블 등록
     from app.models.post import Post
     from app.models.video import Video
 

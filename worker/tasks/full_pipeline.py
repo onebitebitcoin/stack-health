@@ -385,6 +385,7 @@ def _compress_video(r2, video_key: str, mute_video: bool = False) -> tuple[str, 
 
 def run_full_pipeline(job: dict, status_callback=None) -> dict:
     """Full upload pipeline: optional merges → DB commit."""
+    from app.models.attendance import Attendance  # noqa: F401 — posts.attendance_id FK 대상 테이블 등록
     from app.models.post import Post
     from app.models.user import User
     from app.models.video import Video
@@ -554,6 +555,9 @@ def run_full_pipeline(job: dict, status_callback=None) -> dict:
         )
         db.add(post)
         db.flush()
+        # 업로드한 날의 출석에 연결한다 (출석 전이면 출석도 만든다) — 인증 오렌지 1개.
+        from app.services.attendance import link_post
+        link_post(db, post)
 
         if challenge_id is not None:
             increment_challenge_upload(db, user_id, int(challenge_id))

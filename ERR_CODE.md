@@ -99,6 +99,13 @@
 | `E_PAYOUT_INVALID_ADDRESS` | 422 | 라이트닝 주소 형식이 올바르지 않습니다 | `user@domain` 형식이 아닌 주소 입력 |
 | `E_PAYOUT_AMOUNT_OUT_OF_RANGE` | 422 | 금액은 1~(상한) sats 사이여야 합니다 | 1 미만 또는 `PAYOUT_TEST_MAX_SATS` 초과 |
 
+## 출석 (Attendance)
+
+| 코드 | HTTP | 사용자 메시지 | 발생 상황 |
+|------|------|--------------|-----------|
+| `E_ATTENDANCE_INVALID` | 422 | 활동을 하나 이상 골라 주세요 / 알 수 없는 활동입니다 / 메모는 300자까지 | 활동 없이 출석, 목록에 없는 활동, 메모 길이 초과 |
+| `E_ATTENDANCE_INVALID_DATE` | 400 | 날짜 형식이 올바르지 않습니다 | `month`(YYYY-MM)·`day`(YYYY-MM-DD) 형식 오류 |
+
 ## 수확 회차 (Harvest)
 
 | 코드 | HTTP | 사용자 메시지 | 발생 상황 |
