@@ -24,11 +24,13 @@ interface FilterProps {
 }
 
 // 출석 활동으로 영상을 거른다. 영상 위에 떠 있어 배경을 반투명하게 깐다.
+// 음소거(오른쪽 위)·일시정지 표시(왼쪽 위) 버튼 아래 줄(top-16)에 두어 화면 폭을 다 쓴다.
+// 390px 폭에서 한국어 칩 6개가 한 줄에 들어가고, 넘치면(영어 등) 가로로 밀어 본다.
 function ActivityFilter({ value, onChange }: FilterProps) {
   const { t } = useTranslation('attendance')
   const options: (Activity | null)[] = [null, ...ACTIVITIES]
   return (
-    <div role="group" aria-label={t('filterAria')} className="absolute left-0 right-16 top-3 z-20 flex gap-2 overflow-x-auto px-3 [scrollbar-width:none]">
+    <div role="group" aria-label={t('filterAria')} className="absolute inset-x-0 top-16 z-20 flex gap-1 overflow-x-auto px-3 [scrollbar-width:none]">
       {options.map((opt) => {
         const on = value === opt
         return (
@@ -37,7 +39,7 @@ function ActivityFilter({ value, onChange }: FilterProps) {
             type="button"
             aria-pressed={on}
             onClick={() => onChange(opt)}
-            className={`h-9 shrink-0 rounded-pill border px-4 text-label font-semibold ${
+            className={`h-9 shrink-0 rounded-pill border px-3 text-label font-semibold ${
               on ? 'border-accent bg-accent text-accent-fg' : 'border-white/25 bg-black/45 text-white'
             }`}
           >
