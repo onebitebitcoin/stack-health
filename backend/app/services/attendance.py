@@ -7,7 +7,7 @@
 - 오렌지는 저장하지 않는다. 출석 행과 posts.attendance_id 에서 매번 계산한다.
   그래서 게시물을 지우면 그날의 인증 오렌지도 함께 빠진다.
 
-주간 1,008개 배분(삭제된 services/harvest.py)을 대신한다. harvest_* 테이블은 다음 배포의 contract 마이그레이션으로 지운다.
+주간 1,008개 배분(삭제된 services/harvest.py)을 대신한다.
 """
 
 from __future__ import annotations

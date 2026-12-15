@@ -176,6 +176,16 @@ systemctl --user disable "stack-health-app-$CURRENT_SLOT" 2>/dev/null || true
 # 슬롯 파일 업데이트
 echo "$NEXT_SLOT" > "$SLOT_FILE"
 
+# 워커 재시작 — contract 보다 먼저 한다. 워커도 같은 DB 모델을 쓰므로, 구 코드 워커가
+# 지워진 컬럼을 조회하지 않게 새 코드로 바꾼 뒤에 contract 를 올린다.
+# (WORKER_INSTANCES개 인스턴스 — worker/.env 기준, systemd 템플릿 유닛 stack-health-worker@N)
+WORKER_INSTANCES=$(grep "^WORKER_INSTANCES=" "$APP_DIR/worker/.env" 2>/dev/null | cut -d= -f2)
+WORKER_INSTANCES="${WORKER_INSTANCES:-1}"
+echo "    워커 재시작 (인스턴스 ${WORKER_INSTANCES}개)..."
+for i in $(seq 1 "$WORKER_INSTANCES"); do
+    systemctl --user restart "stack-health-worker@${i}"
+done
+
 # ── DB 마이그레이션 — contract 단계 ──────────────────────────────────
 # 구 슬롯이 죽었으므로 이제 구 코드가 쓰던 것을 없애도 안전하다.
 # expand 에서 head 까지 이미 올렸으면(EXPAND_TARGET 파일 없음) 할 일이 없다.
@@ -197,14 +207,6 @@ if [ "$EXPAND_TARGET" != "head" ]; then
 • 수동 실행 필요: cd backend && .venv/bin/alembic upgrade head" 2>/dev/null || true
     fi
 fi
-
-# 워커 재시작 (WORKER_INSTANCES개 인스턴스 — worker/.env 기준, systemd 템플릿 유닛 stack-health-worker@N)
-WORKER_INSTANCES=$(grep "^WORKER_INSTANCES=" "$APP_DIR/worker/.env" 2>/dev/null | cut -d= -f2)
-WORKER_INSTANCES="${WORKER_INSTANCES:-1}"
-echo "    워커 재시작 (인스턴스 ${WORKER_INSTANCES}개)..."
-for i in $(seq 1 "$WORKER_INSTANCES"); do
-    systemctl --user restart "stack-health-worker@${i}"
-done
 
 echo ""
 echo "✅ 배포 완료"

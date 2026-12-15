@@ -45,7 +45,7 @@ E_COMMENT_TOO_SHORT = "E_COMMENT_TOO_SHORT"
 E_COMMENT_TOO_LONG = "E_COMMENT_TOO_LONG"
 E_COMMENT_DAILY_LIMIT = "E_COMMENT_DAILY_LIMIT"
 
-# ── Challenge ────────────────────────────────────────────────────────────────
+# ── LNURL-auth 챌린지(k1) ────────────────────────────────────────────────────────────────
 E_CHALLENGE_EXPIRED = "E_CHALLENGE_EXPIRED"
 E_CHALLENGE_INVALID = "E_CHALLENGE_INVALID"
 
@@ -62,7 +62,7 @@ E_SURVEY_NOT_FOUND = "E_SURVEY_NOT_FOUND"
 E_SURVEY_CLOSED = "E_SURVEY_CLOSED"
 E_SURVEY_INVALID_ANSWER = "E_SURVEY_INVALID_ANSWER"
 
-# ── Harvest (오렌지 수확 회차) ────────────────────────────────────────────────
+# ── Attendance ──────────────────────────────────────────────────────────────
 E_ATTENDANCE_INVALID = "E_ATTENDANCE_INVALID"
 E_ATTENDANCE_INVALID_DATE = "E_ATTENDANCE_INVALID_DATE"
 

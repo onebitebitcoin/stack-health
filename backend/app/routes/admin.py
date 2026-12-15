@@ -4,14 +4,13 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, Header, Request
 from pydantic import BaseModel, Field
-from sqlalchemy import func, inspect, or_, text
+from sqlalchemy import func, or_
 from sqlalchemy.orm import Session
 
 from app.database import get_db
 from app.models.admin_log import AdminLog
 from app.models.app_links import AppLinks
 from app.models.attendance import Attendance
-from app.models.challenge import Challenge, ChallengeParticipation
 from app.models.comment import Comment
 from app.models.comment_like import CommentLike
 from app.models.notification import Notification
@@ -306,22 +305,10 @@ def delete_user(
         synchronize_session=False
     )
     db.query(Comment).filter(Comment.user_id == user_id).delete(synchronize_session=False)
-    # 챌린지 기능은 없어졌지만 테이블이 다음 contract 배포까지 남아 FK 정리가 필요하다
-    db.query(ChallengeParticipation).filter(ChallengeParticipation.user_id == user_id).delete(synchronize_session=False)
     # 타 게시물/댓글에 누른 좋아요/조회 행 삭제 (FK: post_like.user_id, post_view.user_id, comment_like.user_id)
     db.query(PostLike).filter(PostLike.user_id == user_id).delete(synchronize_session=False)
     db.query(CommentLike).filter(CommentLike.user_id == user_id).delete(synchronize_session=False)
     db.query(PostView).filter(PostView.user_id == user_id).delete(synchronize_session=False)
-    # 생성한 챌린지 creator_id NULL 처리 (챌린지 자체는 보존)
-    db.query(Challenge).filter(Challenge.creator_id == user_id).update(
-        {"creator_id": None}, synchronize_session=False
-    )
-    # reward_points: 포인트 체계 제거로 모델은 삭제됐지만, DROP 마이그레이션이
-    # 배포 창 문제로 지연될 수 있어 테이블이 남아 있을 수 있다(FK에 ondelete 없음).
-    # 남아 있으면 raw SQL로 정리 — DROP이 실행된 뒤에는 테이블이 없으므로 건너뛴다.
-    # TODO: 모든 슬롯이 DROP 마이그레이션 이후 코드로 넘어간 게 확인되면 이 블록은 제거한다.
-    if inspect(db.bind).has_table("reward_points"):
-        db.execute(text("DELETE FROM reward_points WHERE user_id = :uid"), {"uid": user_id})
     # 출석은 users FK 를 가진다 (ondelete 없음). 게시물을 지운 뒤에 지워야 posts.attendance_id 가 걸리지 않는다.
     db.query(Attendance).filter(Attendance.user_id == user_id).delete(synchronize_session=False)
 

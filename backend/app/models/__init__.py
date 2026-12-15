@@ -3,7 +3,6 @@ from app.models.video import Video
 from app.models.post import Post
 from app.models.comment import Comment
 from app.models.admin_log import AdminLog
-from app.models.challenge import Challenge, ChallengeParticipation
 from app.models.lnauth_challenge import LNAuthChallenge
 from app.models.app_links import AppLinks
 from app.models.post_like import PostLike
@@ -13,6 +12,5 @@ from app.models.survey import Survey, SurveyResponse
 from app.models.follow import Follow
 from app.models.comment_like import CommentLike
 from app.models.attendance import Attendance
-from app.models.harvest import HarvestRound, HarvestAllocation, HarvestSetting
 
-__all__ = ["User", "Video", "Post", "Comment", "AdminLog", "Challenge", "ChallengeParticipation", "LNAuthChallenge", "AppLinks", "PostLike", "PostView", "Notification", "Survey", "SurveyResponse", "Follow", "CommentLike", "HarvestRound", "HarvestAllocation", "HarvestSetting", "Attendance"]
+__all__ = ["User", "Video", "Post", "Comment", "AdminLog", "LNAuthChallenge", "AppLinks", "PostLike", "PostView", "Notification", "Survey", "SurveyResponse", "Follow", "CommentLike", "Attendance"]

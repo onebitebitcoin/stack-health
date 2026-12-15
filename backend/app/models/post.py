@@ -23,7 +23,6 @@ class Post(Base):
     workout_end: Mapped[str | None] = mapped_column(String(5), nullable=True)    # "HH:MM"
     proof_image_url: Mapped[str | None] = mapped_column(String, nullable=True)
     thumbnail_url: Mapped[str | None] = mapped_column(String, nullable=True)
-    challenge_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("challenges.id"), nullable=True, index=True)
     # 이 게시물이 인증하는 그날의 출석. 게시물이 하나라도 연결된 출석은 오렌지 1개를 더 받는다.
     # 구 버전 코드가 넣은 게시물은 NULL 일 수 있다 — services.attendance.link_post 가 채운다.
     attendance_id: Mapped[int | None] = mapped_column(

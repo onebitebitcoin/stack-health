@@ -35,7 +35,7 @@ bitcoiners/
 | 전역 상태 (auth/theme/ui) | `frontend/src/store/auth.ts`, `theme.ts`, `ui.ts` (Zustand) |
 | 번역/문구 수정 (i18n) | `frontend/src/i18n/index.ts`(초기화·언어 감지) + `frontend/src/i18n/locales/{ko,en}/*.json`(네임스페이스 10개: common/auth/feed/upload/profile/admin/errors/notification/survey/attendance) — ko/en 키 집합이 반드시 일치해야 함 |
 | 어드민 기능 | `backend/app/routes/admin.py` + `frontend/src/pages/AdminPage.tsx` + `backend/tests/test_admin.py` |
-| 챌린지 (제거됨) | 2026-12-15 화면·API·업로드 연결을 지웠다. `models/challenge.py` 와 `challenges`·`challenge_participations` 테이블, `posts.challenge_id` 컬럼은 배포 창 때문에 남겼고 다음 배포의 contract 마이그레이션에서 DROP 한다. 예전 `/challenges` 링크는 `/` 로 보낸다(`App.tsx`) |
+| 챌린지 (제거됨) | 2026-12-15 화면·API·업로드 연결을 지웠다. 테이블(`challenges`·`challenge_participations`)과 `posts.challenge_id` 컬럼은 v0.42.0 의 contract 마이그레이션 `b7d2c9e1f304` 에서 지웠다(수확 `harvest_*` 테이블도 함께). 예전 `/challenges` 링크는 `/` 로 보낸다(`App.tsx`) |
 | 게시물 글 수정 | `PATCH /videos/posts/{id}` (`backend/app/routes/videos.py`, `PostUpdateRequest`) + `frontend/src/pages/PostEditPage.tsx` (`/posts/:id/edit`) |
 | 게시물 공개 범위 (공개/비공개) | `posts.visibility` 컬럼 + `backend/app/services/post_visibility.py`(판정 단일 원본) + `backend/app/routes/{feed,users,comments,videos}.py` 필터 + `backend/app/main.py`(비공개는 OG 태그를 만들지 않는다) + 업로드 선택 `frontend/src/pages/upload/StepMeta.tsx`, 사후 전환 `frontend/src/pages/{ProfilePage,PostEditPage}.tsx` + `backend/tests/test_post_visibility.py`. **비공개는 챌린지 개설자의 검증 화면(`GET /challenges/{id}/videos`)과 내 기록(출석 달력의 내 영상 썸네일·오렌지 나무·`/users/me/stats`)에서는 빠지지 않는다** — 의도된 예외이니 필터를 추가하지 마라 |
 | 피드·공개 프로필 정렬 순서 | `posts.published_at`(공개된 시각) + `post_visibility.publish_order_key()`(정렬식 단일 원본, `COALESCE(published_at, created_at)`). **업로드 시각(`created_at`)으로 정렬하지 마라** — 비공개로 올려 둔 영상을 나중에 공개하면 과거 업로드 위치에 묻힌다. `published_at` 은 처음 공개되는 순간 한 번만 적고 이후 바꾸지 않는다(공개·비공개를 반복해 피드 상단을 다시 차지하는 것을 막는다). 피드 커서는 post_id 를 그대로 쓰되 `(공개 시각, id)` 복합 키로 이어 붙인다 — `backend/app/routes/feed.py` |
@@ -59,7 +59,7 @@ bitcoiners/
 - **설정**: `app/config.py` (pydantic settings, `.env` 로드)
 - **DB**: `app/database.py` / 마이그레이션 `alembic/`
 - **routes/** (도메인별 API): `auth` `videos` `feed` `admin` `comments` `history` `attendance` `users` `survey` `notifications`
-- **models/** (SQLAlchemy): `user` `video` `post` `post_like` `post_view` `comment` `comment_like` `challenge`(테이블만 남음, 다음 배포에서 DROP) `admin_log` `lnauth_challenge` `app_links` `survey` `survey_response` `follow` `notification` `attendance` `harvest`(테이블만 남음, 다음 배포에서 DROP)
+- **models/** (SQLAlchemy): `user` `video` `post` `post_like` `post_view` `comment` `comment_like` `admin_log` `lnauth_challenge` `app_links` `survey` `survey_response` `follow` `notification` `attendance`
 - **schemas/** (Pydantic): `user` `video` `attendance` `survey`
 - **services/** (비즈니스 로직):
   - `auth.py` JWT / `google_oauth.py` Google 로그인 / `lnauth.py` Lightning 로그인(LNURL-auth)
