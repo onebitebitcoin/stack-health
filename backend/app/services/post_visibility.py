@@ -25,10 +25,6 @@ def is_visible_to(post: Post, viewer: User | None) -> bool:
 
     공개 게시물은 비로그인 사용자를 포함해 누구나 볼 수 있고, 비공개 게시물은 작성자
     본인과 운영자만 볼 수 있다.
-
-    챌린지 개설자의 검증 화면(`routes/challenges.py` 의 `challenge_videos`)은 이 판정을
-    쓰지 않는다. 챌린지에 제출하는 행위 자체가 개설자에게 인증을 요청한 것이므로,
-    비공개 게시물이라도 개설자에게는 그대로 보여준다.
     """
     if post.visibility != PRIVATE:
         return True

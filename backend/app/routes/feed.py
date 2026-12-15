@@ -60,7 +60,6 @@ def _post_to_schema(
         subtitle_status=post.video.subtitle_status,
         avatar_url=post.user.avatar_url,
         profile_color=(post.user.app_settings or {}).get("profile_color"),
-        challenge_id=post.challenge_id,
         visibility=post.visibility,
     )
 

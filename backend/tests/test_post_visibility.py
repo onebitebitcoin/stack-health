@@ -9,7 +9,6 @@ from __future__ import annotations
 import json
 from datetime import datetime, timedelta, timezone
 
-from app.models.challenge import Challenge
 from app.models.post import Post
 from app.models.user import User
 from app.models.video import Video
@@ -25,7 +24,6 @@ def _seed_post(
     *,
     visibility: str = "public",
     token: str | None = None,
-    challenge_id: int | None = None,
     created_at: datetime | None = None,
     published_at: datetime | None = None,
     set_published: bool = True,
@@ -54,7 +52,6 @@ def _seed_post(
         tags=json.dumps(["비트코인"], ensure_ascii=False),
         share_token=token or f"tok{user_id}{video.id}",
         visibility=visibility,
-        challenge_id=challenge_id,
         published_at=published_at,
     )
     if created_at is not None:
@@ -262,38 +259,6 @@ def test_comments_on_private_post_blocked_for_others(client: TestClient, db: Ses
         f"/api/v1/feed/{post.id}/comments", json={"content": "좋아요"}, headers=_auth(other_token)
     )
     assert create.status_code == 404
-
-
-# ---------------------------------------------------------------------------
-# 챌린지 — 개설자의 검증 화면에는 비공개도 보인다
-# ---------------------------------------------------------------------------
-
-
-def test_challenge_owner_sees_private_post(client: TestClient, db: Session) -> None:
-    creator_token, creator_id = _register(client, "vis-ch-creator@x.com", "vischcreator")
-    _participant_token, participant_id = _register(client, "vis-ch-part@x.com", "vischpart")
-    now = datetime.now(timezone.utc)
-    challenge = Challenge(
-        title="비트코인 기록 챌린지",
-        description="테스트",
-        reward_title="기록왕",
-        condition_value=3,
-        start_date=now - timedelta(days=1),
-        end_date=now + timedelta(days=30),
-        is_active=True,
-        creator_id=creator_id,
-    )
-    db.add(challenge)
-    db.commit()
-    db.refresh(challenge)
-
-    private_post = _seed_post(
-        db, participant_id, visibility="private", token="tokch", challenge_id=challenge.id
-    )
-
-    res = client.get(f"/api/v1/challenges/{challenge.id}/videos", headers=_auth(creator_token))
-    assert res.status_code == 200, res.text
-    assert private_post.id in [v["post_id"] for v in res.json()["data"]["videos"]]
 
 
 # ---------------------------------------------------------------------------

@@ -32,12 +32,12 @@ describe('AdminPage tabs', () => {
       </QueryClientProvider>,
     )
     const tabs = screen.getAllByRole('tab')
-    expect(tabs).toHaveLength(4)
-    expect(tabs[3]).toHaveAttribute('aria-selected', 'true')
+    expect(tabs).toHaveLength(3)
+    expect(tabs[2]).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('payout-content')).toBeInTheDocument()
 
     await userEvent.click(tabs[0])
     expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getAllByRole('tab')[3]).toHaveAttribute('aria-selected', 'false')
+    expect(screen.getAllByRole('tab')[2]).toHaveAttribute('aria-selected', 'false')
   })
 })

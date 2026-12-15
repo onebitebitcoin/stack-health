@@ -46,7 +46,6 @@ class ConfirmUploadRequest(BaseModel):
     duration_sec: int
     caption: str | None = None
     tags: list[str] | None = None
-    challenge_id: int | None = None
     workout_start: str | None = None
     workout_end: str | None = None
     proof_image_url: str | None = None
@@ -85,7 +84,6 @@ class PostSchema(BaseModel):
     subtitle_status: str = "skipped"
     avatar_url: str | None = None
     profile_color: str | None = None
-    challenge_id: int | None = None
     visibility: str = "public"
 
     model_config = {"from_attributes": True}

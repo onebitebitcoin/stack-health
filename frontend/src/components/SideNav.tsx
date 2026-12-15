@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { CalendarCheck, Clapperboard, Plus, UserCircle, Target, Bell } from 'lucide-react'
+import { CalendarCheck, Clapperboard, Plus, UserCircle, Bell } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
 import LogoMark from './LogoMark'
@@ -40,11 +40,6 @@ export default function SideNav() {
         <NavLink to="/videos" className={navItem}>
           <Clapperboard size={20} strokeWidth={1.5} />
           <span>{t('nav.videos')}</span>
-        </NavLink>
-
-        <NavLink to="/challenges" className={navItem}>
-          <Target size={20} strokeWidth={1.5} />
-          <span>{t('nav.challenges')}</span>
         </NavLink>
 
         <button

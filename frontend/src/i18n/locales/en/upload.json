@@ -32,20 +32,9 @@
   },
   "tagChallenge": {
     "category": "Category",
-    "challenge": "Challenge",
-    "challengeNone": "None",
-    "challengeHas": "Yes",
-    "challengeSelect": "Select a challenge",
-    "challengeModalTitle": "Select Challenge",
-    "challengeSearchPlaceholder": "Search challenges...",
-    "challengeOngoing": "Active challenges",
-    "challengeEmpty": "You haven't joined any challenges",
-    "challengeSearchEmpty": "No joined challenges match your search",
     "categoryRequired": "Please select a category.",
     "categoryBitcoin": "Bitcoin",
     "categoryDaily": "Daily",
-    "participantCount": "{{count}} participants",
-    "participantSeparator": " · ",
     "next": "Next"
   },
   "record": {

@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ShieldCheck, Settings, Share2, Bell,
   ChevronLeft, ChevronRight, Flame, Heart, Eye, MessageCircle, ArrowLeft, Trash2, Pencil,
-  Globe, Lock, Target,
+  Globe, Lock,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -250,19 +250,6 @@ export default function ProfilePage() {
       )}
 
       <OrangeTreeCard />
-
-      {/* 하단 탭에서 챌린지가 빠져서 여기서 들어간다 */}
-      <div className="mx-4 mb-4">
-        <button
-          type="button"
-          onClick={() => navigate('/challenges')}
-          className="flex min-h-[48px] w-full items-center gap-2 rounded-card bg-theme-surface px-4 text-body font-medium text-theme-primary"
-        >
-          <Target size={18} strokeWidth={1.75} aria-hidden="true" />
-          <span className="flex-1 text-left">{t('challengesLink')}</span>
-          <ChevronRight size={16} className="text-theme-muted" aria-hidden="true" />
-        </button>
-      </div>
 
       <div className="bracket-card mx-4 mb-4 rounded-card bg-theme-surface px-4 py-3">
         <div className="flex items-center gap-4 py-1">

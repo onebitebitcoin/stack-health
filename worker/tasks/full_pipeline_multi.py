@@ -119,7 +119,6 @@ def run_multi_pipeline(job: dict, status_callback=None) -> dict:
     from app.models.post import Post
     from app.models.user import User
     from app.models.video import Video
-    from app.routes.challenges import increment_challenge_upload
     from app.services.post_visibility import initial_published_at
 
     start_time = time.time()
@@ -318,7 +317,6 @@ def run_multi_pipeline(job: dict, status_callback=None) -> dict:
         db.add(video)
         db.flush()
 
-        challenge_id = job.get("challenge_id")
         visibility = job.get("visibility") or "public"
         post = Post(
             video_id=video.id,
@@ -330,7 +328,6 @@ def run_multi_pipeline(job: dict, status_callback=None) -> dict:
             proof_image_url=None,  # 멀티 경로: proof 개념 폐기, 이미지는 합쳐진 영상에 포함
             thumbnail_url=thumbnail_cdn_url,
             share_token=_generate_share_token(user_id),
-            challenge_id=int(challenge_id) if challenge_id is not None else None,
             # 구 버전 백엔드가 넣어둔 잡에는 이 키가 없으므로 기본값 "public" 으로 떨어진다.
             visibility=visibility,
             # 공개로 올린 건 지금이 공개 시각이고, 비공개로 올린 건 아직 공개된 적이 없다.
@@ -344,9 +341,6 @@ def run_multi_pipeline(job: dict, status_callback=None) -> dict:
         # 업로드한 날의 출석에 연결한다 (출석 전이면 출석도 만든다) — 인증 오렌지 1개.
         from app.services.attendance import link_post
         link_post(db, post)
-
-        if challenge_id is not None:
-            increment_challenge_upload(db, user_id, int(challenge_id))
 
         has_video = any(it.get("kind") == "video" for it in items)
 

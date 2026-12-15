@@ -4,12 +4,12 @@ import toast from 'react-hot-toast'
 import { ChevronLeft, Flame, Share2, Check } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import LogoMark from '../components/LogoMark'
-import { useQuery, useQueryClient } from '@tanstack/react-query'
+import { useQueryClient } from '@tanstack/react-query'
 import client from '../api/client'
 import { useAuthStore } from '../store/auth'
 import { getApiErrorMessage } from '../api/errors'
 import { MERGE_POLL_INTERVAL_MS, UPLOAD_STEP_CONFIG } from '../lib/constants'
-import type { Challenge, PostVisibility, SubtitleLanguage } from '../api/types'
+import type { PostVisibility, SubtitleLanguage } from '../api/types'
 import { isAxiosError } from 'axios'
 import StepMedia, { type MediaItem, MAX_IMAGES, IMAGE_CLIP_SECONDS } from './upload/StepMedia'
 import { type VideoFilterValue } from '../utils/videoFilter'
@@ -90,11 +90,6 @@ export default function UploadPage() {
   const [videoAudioStatus, setVideoAudioStatus] = useState<'idle' | 'analyzing' | 'has_audio' | 'no_audio' | 'error'>('idle')
   const videoSubtitleTriedRef = useRef(false)
 
-  const [hasChallenge, setHasChallenge] = useState<boolean | null>(false)
-  const [selectedChallengeId, setSelectedChallengeId] = useState<number | null>(null)
-  const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null)
-  const [showChallengeModal, setShowChallengeModal] = useState(false)
-  const [challengeSearch, setChallengeSearch] = useState('')
 
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
@@ -243,7 +238,7 @@ export default function UploadPage() {
 
   const handleJobCompleted = useCallback((token: string) => {
     stopPolling(); clearJob(); setShareToken(token); setDone(true)
-    for (const key of ['my-stats', 'my-posts', 'history', 'challenges', 'my-challenges-upload', 'feed', 'attendance'])
+    for (const key of ['my-stats', 'my-posts', 'history', 'feed', 'attendance'])
       qc.invalidateQueries({ queryKey: [key] }).catch(() => undefined)
   }, [stopPolling, qc])
 
@@ -354,31 +349,6 @@ export default function UploadPage() {
     setStep((prev) => prev - 1)
   }
 
-  function clearChallenge() {
-    setSelectedChallengeId(null); setSelectedChallenge(null); setHasChallenge(false)
-  }
-  function openChallengeModal() { setChallengeSearch(''); setShowChallengeModal(true) }
-  function selectChallenge(c: Challenge) {
-    setSelectedChallengeId(c.id); setSelectedChallenge(c); setShowChallengeModal(false); setChallengeSearch('')
-  }
-
-  const { data: joinedChallenges = [] } = useQuery<Challenge[]>({
-    queryKey: ['challenges-upload-joined'],
-    queryFn: async () => {
-      const res = await client.get<{ data: { challenges: Challenge[] } }>('/challenges', { params: { joined: true, limit: 20 } })
-      return res.data.data.challenges
-    },
-  })
-  const { data: searchChallenges = [] } = useQuery<Challenge[]>({
-    queryKey: ['challenges-upload-search', challengeSearch],
-    queryFn: async () => {
-      const res = await client.get<{ data: { challenges: Challenge[] } }>('/challenges', { params: { q: challengeSearch, limit: 20 } })
-      return res.data.data.challenges
-    },
-    enabled: showChallengeModal && challengeSearch.length > 0,
-  })
-  const displayedChallenges = challengeSearch ? searchChallenges.filter((c) => c.joined) : joinedChallenges
-
   async function extractSubtitles(source: 'video' | 'audio') {
     const videoItem = mediaItems.find((m) => m.kind === 'video')
     if (source === 'video' && !videoItem) return
@@ -457,7 +427,6 @@ export default function UploadPage() {
       if (videoFilter) form.append('video_filter', videoFilter)
       form.append('visibility', visibility)
       form.append('tags', JSON.stringify([mainCategory]))
-      if (selectedChallengeId != null) form.append('challenge_id', String(selectedChallengeId))
       const postOnce = () => client.post<{ data: { job_id: string } }>(
         '/videos/upload-multi', form,
         { signal: ctrl.signal, timeout: 300_000, onUploadProgress: (e) => { if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 70)) } },
@@ -634,12 +603,6 @@ export default function UploadPage() {
       {step === 2 && (
         <StepMeta
           mainCategory={mainCategory} setMainCategory={setMainCategory}
-          hasChallenge={hasChallenge} setHasChallenge={setHasChallenge}
-          selectedChallenge={selectedChallenge} selectedChallengeId={selectedChallengeId}
-          clearChallenge={clearChallenge} openChallengeModal={openChallengeModal}
-          showChallengeModal={showChallengeModal} setShowChallengeModal={setShowChallengeModal}
-          challengeSearch={challengeSearch} setChallengeSearch={setChallengeSearch}
-          displayedChallenges={displayedChallenges} selectChallenge={selectChallenge}
           visibility={visibility} setVisibility={setVisibility}
           caption={caption} setCaption={setCaption}
           limitError={limitError} setLimitError={setLimitError}

@@ -61,7 +61,6 @@ export interface AdminUser {
   is_admin: boolean
   auth_provider: 'google' | 'lightning' | 'email'
   video_count: number
-  challenge_count: number
   referred_count: number
   referred_by_username: string | null
   lightning_address: string | null
@@ -111,63 +110,6 @@ export interface HistoryResponse {
   workout_days: Record<string, HistoryWorkoutPost[]>
 }
 
-export interface Challenge {
-  id: number
-  title: string
-  description: string
-  reward_title: string
-  condition_value: number
-  start_date: string
-  end_date: string
-  is_active: boolean
-  participant_count: number
-  my_upload_count: number
-  joined: boolean
-  completed: boolean
-  categories: string[]
-  creator_id?: number | null
-  creator_username?: string | null
-  completed_count?: number
-  image_url?: string | null
-  image_thumb_url?: string | null
-  goal_description?: string | null
-  recruit_start?: string | null
-  recruit_end?: string | null
-  max_participants?: number | null
-  is_recruiting?: boolean
-}
-
-export interface ChallengeParticipant {
-  user_id: number
-  username: string
-  upload_count: number
-  post_count: number
-  condition_value: number
-  completed_at: string | null
-  joined_at: string
-  progress: number
-}
-
-export interface ChallengeVideo {
-  post_id: number
-  user_id: number
-  username: string
-  avatar_url: string | null
-  cdn_url: string
-  thumbnail_url: string | null
-  subtitle_url?: string | null
-  subtitle_text?: string | null
-  subtitle_status?: string
-  caption: string | null
-  created_at: string
-}
-
-export interface EarnedTitle {
-  title: string
-  challenge_title: string
-  completed_at: string
-}
-
 export interface PublicPost {
   id: number
   cdn_url: string
@@ -182,13 +124,6 @@ export interface PublicPost {
   subtitle_status?: string
 }
 
-export interface ActiveChallenge {
-  challenge_id: number
-  title: string
-  upload_count: number
-  condition_value: number
-}
-
 export interface UserProfile {
   user: {
     id: number
@@ -198,8 +133,6 @@ export interface UserProfile {
   }
   post_count: number
   posts: PublicPost[]
-  titles: EarnedTitle[]
-  active_challenges: ActiveChallenge[]
   follower_count: number
   following_count: number
   is_following: boolean

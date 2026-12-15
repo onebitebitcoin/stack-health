@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback } from 'react'
 import { useParams, useNavigate } from 'react-router-dom'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Trophy, ArrowLeft, Target, Heart, Eye, MessageCircle, Share2, UserPlus, UserCheck } from 'lucide-react'
+import { ArrowLeft, Heart, Eye, MessageCircle, Share2, UserPlus, UserCheck } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import client from '../api/client'
 import type { UserProfile, PublicPost } from '../api/types'
@@ -9,13 +9,11 @@ import UserAvatar from '../components/UserAvatar'
 import { shareProfileLink } from '../lib/share'
 import { useAuthStore } from '../store/auth'
 
-type Tab = 'videos' | 'challenges' | 'titles'
 
 export default function UserProfilePage() {
   const { t } = useTranslation('profile')
   const { userId } = useParams<{ userId: string }>()
   const navigate = useNavigate()
-  const [activeTab, setActiveTab] = useState<Tab>('videos')
   const [viewerIdx, setViewerIdx] = useState<number | null>(null)
   const [activeVideoIdx, setActiveVideoIdx] = useState(0)
   const videoRefs = useRef<(HTMLVideoElement | null)[]>([])
@@ -130,13 +128,8 @@ export default function UserProfilePage() {
     )
   }
 
-  const { user, post_count, titles, active_challenges } = data
+  const { user, post_count } = data
 
-  const tabs: { key: Tab; label: string; count: number }[] = [
-    { key: 'videos', label: t('tabVideos'), count: post_count },
-    { key: 'challenges', label: t('tabChallenges'), count: active_challenges.length },
-    { key: 'titles', label: t('tabTitles'), count: titles.length },
-  ]
 
   return (
     <div className="flex flex-col h-[100dvh] overflow-y-auto bg-theme-page pb-nav-safe lg:max-w-2xl lg:mx-auto">
@@ -176,25 +169,11 @@ export default function UserProfilePage() {
         </button>
       </div>
 
-      <div className="flex gap-2 px-4 mb-4">
-        {tabs.map(({ key, label, count }) => (
-          <button
-            key={key}
-            onClick={() => setActiveTab(key)}
-            className={`flex-1 rounded-card py-2 text-label font-medium transition-colors ${
-              activeTab === key
-                ? 'bg-accent text-accent-fg'
-                : 'bg-theme-surface text-theme-muted'
-            }`}
-          >
-            {label}
-            <span className="ml-1 opacity-70">{count}</span>
-          </button>
-        ))}
-      </div>
+      <p className="px-4 mb-3 text-label font-medium text-theme-muted">
+        {t('tabVideos')} <span className="opacity-70">{post_count}</span>
+      </p>
 
-      {activeTab === 'videos' && (
-        posts.length === 0 ? (
+      {posts.length === 0 ? (
           <div className="flex flex-col items-center justify-center py-16 gap-2">
             <p className="text-body text-theme-muted">{t('noUserVideos')}</p>
           </div>
@@ -242,78 +221,7 @@ export default function UserProfilePage() {
             ))}
           </div>
         )
-      )}
-
-      {activeTab === 'challenges' && (
-        <div className="px-4">
-          {active_challenges.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-2">
-              <Target size={36} className="text-theme-surface2" strokeWidth={1.5} />
-              <p className="text-body text-theme-muted">{t('noActiveChallenges')}</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {active_challenges.map((c) => {
-                const progress = Math.min(
-                  100,
-                  Math.round((c.upload_count / c.condition_value) * 100),
-                )
-                return (
-                  <div
-                    key={c.challenge_id}
-                    className="rounded-card bg-theme-surface px-4 py-3 cursor-pointer active:opacity-80"
-                    onClick={() => navigate(`/challenges/${c.challenge_id}`)}
-                  >
-                    <div className="flex justify-between items-center text-body mb-2">
-                      <span className="font-medium text-theme-primary truncate flex-1 mr-2">
-                        {c.title}
-                      </span>
-                      <span className="text-label text-theme-muted flex-shrink-0">
-                        {t('challengeCount', { upload: c.upload_count, total: c.condition_value })}
-                      </span>
-                    </div>
-                    <div className="h-1.5 w-full rounded-pill bg-theme-surface2">
-                      <div
-                        className="h-1.5 rounded-pill bg-accent transition-all"
-                        style={{ width: `${progress}%` }}
-                      />
-                    </div>
-                    <p className="text-label text-theme-muted mt-2">{t('challengeProgress', { progress })}</p>
-                  </div>
-                )
-              })}
-            </div>
-          )}
-        </div>
-      )}
-
-      {activeTab === 'titles' && (
-        <div className="px-4">
-          {titles.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-16 gap-2">
-              <Trophy size={36} className="text-theme-surface2" strokeWidth={1.5} />
-              <p className="text-body text-theme-muted">{t('noTitles')}</p>
-            </div>
-          ) : (
-            <div className="flex flex-col gap-3">
-              {titles.map((titleItem, i) => (
-                <div
-                  key={i}
-                  className="rounded-card bg-theme-surface px-4 py-3 flex items-center gap-3"
-                >
-                  <div className="flex h-9 w-9 flex-shrink-0 items-center justify-center rounded-pill bg-accent/15">
-                    <Trophy size={16} className="text-accent" />
-                  </div>
-                  <div className="flex-1 min-w-0">
-                    <p className="text-body font-semibold text-accent">{titleItem.title}</p>
-                    <p className="text-label text-theme-muted truncate">{titleItem.challenge_title}</p>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
-        </div>
-      )}
+      }
 
       {viewerIdx !== null && posts.length > 0 && (
         <div className="fixed inset-0 z-[70] bg-black">

@@ -3,10 +3,9 @@ from datetime import datetime
 from fastapi import APIRouter, BackgroundTasks, Depends, Query
 from pydantic import BaseModel
 from sqlalchemy import func as sqlfunc
-from sqlalchemy.orm import Session, selectinload, joinedload
+from sqlalchemy.orm import Session, selectinload
 
 from app.database import get_db
-from app.models.challenge import ChallengeParticipation
 from app.models.comment import Comment
 from app.models.follow import Follow
 from app.models.post import Post
@@ -44,19 +43,6 @@ class PublicPostSchema(BaseModel):
     comment_count: int
     caption: str | None
     created_at: datetime
-
-
-class TitleSchema(BaseModel):
-    title: str
-    challenge_title: str
-    completed_at: datetime
-
-
-class ActiveChallengeSchema(BaseModel):
-    challenge_id: int
-    title: str
-    upload_count: int
-    condition_value: int
 
 
 @router.get("/me/referral")
@@ -169,41 +155,11 @@ def get_user_profile(
         for p in posts_raw
     ]
 
-    participations = (
-        db.query(ChallengeParticipation)
-        .filter(ChallengeParticipation.user_id == user_id)
-        .options(joinedload(ChallengeParticipation.challenge))
-        .all()
-    )
-
-    titles = [
-        TitleSchema(
-            title=p.challenge.reward_title,
-            challenge_title=p.challenge.title,
-            completed_at=p.completed_at,
-        )
-        for p in participations
-        if p.completed_at is not None
-    ]
-
-    active_challenges = [
-        ActiveChallengeSchema(
-            challenge_id=p.challenge_id,
-            title=p.challenge.title,
-            upload_count=p.upload_count,
-            condition_value=p.challenge.condition_value,
-        )
-        for p in participations
-        if p.completed_at is None and p.challenge.is_active
-    ]
-
     return {
         "data": {
             "user": PublicUserSchema.model_validate(user),
             "post_count": post_count,
             "posts": posts,
-            "titles": titles,
-            "active_challenges": active_challenges,
             "follower_count": follower_count,
             "following_count": following_count,
             "is_following": is_following,

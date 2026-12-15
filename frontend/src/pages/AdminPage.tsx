@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
-import { Trash2, User, Video, ChevronRight, Search, X, ArrowLeft, RefreshCw, ClipboardList, Target, XCircle, Zap } from 'lucide-react'
+import { Trash2, User, Video, ChevronRight, Search, X, ArrowLeft, RefreshCw, ClipboardList, Zap } from 'lucide-react'
 import { useSearchParams, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import client from '../api/client'
@@ -8,22 +8,7 @@ import type { AdminVideo, AdminUsersResponse } from '../api/types'
 import { useAuthStore } from '../store/auth'
 import AdminPayoutTab from './admin/AdminPayoutTab'
 
-type TabId = 'users' | 'videos' | 'challenges' | 'payout'
-
-interface AdminChallenge {
-  id: number
-  title: string
-  creator_username: string | null
-  is_active: boolean
-  participant_count: number
-  created_at: string | null
-  end_date: string | null
-}
-
-interface AdminChallengesResponse {
-  challenges: AdminChallenge[]
-  total: number
-}
+type TabId = 'users' | 'videos' | 'payout'
 
 interface AdminVideosResponse {
   videos: AdminVideo[]
@@ -43,14 +28,6 @@ interface AdminUserDetail {
     created_at: string
   }
   videos: { id: number; cdn_url: string; status: string; created_at: string }[]
-  challenges: {
-    challenge_id: number
-    title: string
-    upload_count: number
-    condition_value: number
-    completed: boolean
-    joined_at: string
-  }[]
 }
 
 function UserDetailPanel({ userId, onClose }: { userId: number; onClose: () => void }) {
@@ -80,22 +57,6 @@ function UserDetailPanel({ userId, onClose }: { userId: number; onClose: () => v
               <button onClick={onClose} className="text-theme-muted text-body px-2 py-1">{t('userDetailClose')}</button>
             </div>
 
-            {data.challenges.length > 0 && (
-              <div>
-                <p className="text-label font-semibold text-theme-muted mb-2">{t('userDetailChallenges', { count: data.challenges.length })}</p>
-                <div className="space-y-1">
-                  {data.challenges.map((c) => (
-                    <div key={c.challenge_id} className="flex items-center justify-between text-label rounded-card bg-theme-surface px-3 py-2">
-                      <span className="text-theme-primary flex-1 min-w-0 truncate">{c.title}</span>
-                      <span className="ml-2 text-theme-muted shrink-0">
-                        {t('challengeProgress', { upload: c.upload_count, total: c.condition_value })}{c.completed ? ' ✓' : ''}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-
             <p className="text-label text-theme-muted">{t('userDetailVideoCount', { count: data.videos.length })}</p>
           </>
         )}
@@ -116,7 +77,6 @@ export default function AdminPage() {
   const [selectedUserId, setSelectedUserId] = useState<number | null>(null)
   const [deleteVideoConfirmId, setDeleteVideoConfirmId] = useState<number | null>(null)
   const [deleteUserConfirm, setDeleteUserConfirm] = useState<{ id: number; username: string } | null>(null)
-  const [closeChallengeConfirm, setCloseChallengeConfirm] = useState<{ id: number; title: string } | null>(null)
   const [userPage, setUserPage] = useState(1)
   const [userSearchInput, setUserSearchInput] = useState('')
   const [userSearch, setUserSearch] = useState('')
@@ -176,37 +136,6 @@ export default function AdminPage() {
     },
   })
 
-  const { data: challengesData, isLoading: challengesLoading, isError: challengesError } = useQuery<AdminChallengesResponse>({
-    queryKey: ['admin-challenges'],
-    queryFn: async () => {
-      const res = await client.get<{ data: AdminChallengesResponse }>('/admin/challenges')
-      return res.data.data
-    },
-    enabled: isAdmin && activeTab === 'challenges',
-  })
-  const challenges = challengesData?.challenges ?? []
-
-
-  const [deleteAdminChallengeConfirm, setDeleteAdminChallengeConfirm] = useState<{ id: number; title: string } | null>(null)
-
-  const closeChallenge = useMutation({
-    mutationFn: (id: number) => client.patch(`/challenges/${id}/close`),
-    onSuccess: (_, id) => {
-      qc.setQueryData<AdminChallengesResponse>(['admin-challenges'], (old) =>
-        old ? { ...old, challenges: old.challenges.map((c) => c.id === id ? { ...c, is_active: false } : c) } : old
-      )
-    },
-  })
-
-  const deleteAdminChallenge = useMutation({
-    mutationFn: (id: number) => client.delete(`/challenges/${id}`),
-    onSuccess: (_, id) => {
-      qc.setQueryData<AdminChallengesResponse>(['admin-challenges'], (old) =>
-        old ? { ...old, challenges: old.challenges.filter((c) => c.id !== id), total: (old.total ?? 1) - 1 } : old
-      )
-    },
-  })
-
   useEffect(() => {
     const el = tabRowRef.current?.querySelector<HTMLElement>('[aria-selected="true"]')
     el?.scrollIntoView?.({ inline: 'nearest', block: 'nearest' })
@@ -223,7 +152,6 @@ export default function AdminPage() {
   const tabs: { id: TabId; label: string; icon: React.ReactNode }[] = [
     { id: 'users', label: t('tabUsers'), icon: <User size={14} /> },
     { id: 'videos', label: t('tabVideos'), icon: <Video size={14} /> },
-    { id: 'challenges', label: t('tabChallenges'), icon: <Target size={14} /> },
     { id: 'payout', label: t('tabPayout'), icon: <Zap size={14} /> },
   ]
 
@@ -360,7 +288,6 @@ export default function AdminPage() {
                   <p className="text-label text-theme-muted">{u.email ?? t('noEmail')}</p>
                   <div className="flex items-center gap-3 mt-1 text-label text-theme-muted">
                     <span>{t('videoCountLabel', { count: u.video_count })}</span>
-                    <span>{t('challengeCountLabel', { count: u.challenge_count })}</span>
                   </div>
                   {(u.referred_by_username || u.referred_count > 0) && (
                     <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1 text-label text-accent/80">
@@ -486,64 +413,6 @@ export default function AdminPage() {
         </div>
       )}
 
-      {activeTab === 'challenges' && (
-        <div className="space-y-3">
-          {!challengesLoading && !challengesError && challengesData && (
-            <p className="text-label text-theme-muted px-1">{t('totalChallenges', { count: challengesData.total })}</p>
-          )}
-          {challengesLoading && <p className="text-center text-theme-muted py-10">{t('loading')}</p>}
-          {!challengesLoading && challengesError && <p className="text-center text-danger py-10">{t('loadFailed')}</p>}
-          {!challengesLoading && !challengesError && challenges.length === 0 && (
-            <p className="text-center text-theme-muted py-10">{t('noChallenges')}</p>
-          )}
-          {challenges.map((c) => (
-            <div key={c.id} className="rounded-card bg-theme-surface p-4 space-y-2">
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex-1 min-w-0">
-                  <p className="font-semibold text-theme-primary truncate">{c.title}</p>
-                  <div className="flex items-center gap-2 mt-1 text-label text-theme-muted">
-                    {c.creator_username && <span>@{c.creator_username}</span>}
-                    <span>·</span>
-                    <span>{t('challengeParticipants', { count: c.participant_count })}</span>
-                    {c.end_date && (
-                      <>
-                        <span>·</span>
-                        <span>{new Date(c.end_date).toLocaleDateString('ko-KR')}</span>
-                      </>
-                    )}
-                  </div>
-                </div>
-                <span className={`shrink-0 text-label font-semibold px-2 py-1 rounded-pill ${c.is_active ? 'bg-accent/15 text-accent' : 'bg-theme-surface2 text-theme-muted'}`}>
-                  {c.is_active ? t('challengeStatusActive') : t('challengeStatusClosed')}
-                </span>
-              </div>
-              <div className="flex gap-2">
-                {c.is_active && (
-                  <button
-                    onClick={() => setCloseChallengeConfirm({ id: c.id, title: c.title })}
-                    disabled={closeChallenge.isPending}
-                    className="flex items-center gap-2 rounded-card bg-warning px-3 py-2 text-label font-semibold text-theme-page disabled:opacity-60"
-                  >
-                    <XCircle size={12} />
-                    {t('closeChallengeButton')}
-                  </button>
-                )}
-                {!c.is_active && (
-                  <button
-                    onClick={() => setDeleteAdminChallengeConfirm({ id: c.id, title: c.title })}
-                    disabled={deleteAdminChallenge.isPending}
-                    className="flex items-center gap-2 rounded-card bg-danger px-3 py-2 text-label font-semibold text-white disabled:opacity-60"
-                  >
-                    <Trash2 size={12} />
-                    {t('deleteChallengeButton')}
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
-
       {activeTab === 'payout' && <AdminPayoutTab />}
 
       {selectedUserId !== null && (
@@ -563,46 +432,6 @@ export default function AdminPage() {
                 className="flex-1 rounded-card bg-danger py-3 text-body font-semibold text-white disabled:opacity-60"
               >
                 {deleteVideo.isPending ? t('deletingVideo') : t('deleteButton')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {closeChallengeConfirm !== null && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={() => setCloseChallengeConfirm(null)}>
-          <div className="w-full max-w-lg rounded-card bg-theme-surface px-6 pt-5 pb-6" onClick={(e) => e.stopPropagation()}>
-            <p className="text-title text-theme-primary mb-1">{t('closeChallengeTitle')}</p>
-            <p className="text-body text-theme-muted mb-1">"{closeChallengeConfirm.title}"</p>
-            <p className="text-body text-theme-muted mb-5">{t('closeChallengeBody')}</p>
-            <div className="flex gap-3">
-              <button onClick={() => setCloseChallengeConfirm(null)} className="flex-1 rounded-card bg-theme-surface2 py-3 text-body text-theme-muted">{t('cancel')}</button>
-              <button
-                onClick={() => { closeChallenge.mutate(closeChallengeConfirm.id); setCloseChallengeConfirm(null) }}
-                disabled={closeChallenge.isPending}
-                className="flex-1 rounded-card bg-warning py-3 text-body font-semibold text-theme-page disabled:opacity-60"
-              >
-                {closeChallenge.isPending ? t('closingChallenge') : t('closeChallengeButton')}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {deleteAdminChallengeConfirm !== null && (
-        <div className="fixed inset-0 z-[80] flex items-center justify-center bg-black/50 p-4" onClick={() => setDeleteAdminChallengeConfirm(null)}>
-          <div className="w-full max-w-lg rounded-card bg-theme-surface px-6 pt-5 pb-6" onClick={(e) => e.stopPropagation()}>
-            <p className="text-title text-theme-primary mb-1">{t('deleteChallengeTitle')}</p>
-            <p className="text-body text-theme-muted mb-1">"{deleteAdminChallengeConfirm.title}"</p>
-            <p className="text-body text-theme-muted mb-5">{t('deleteChallengeBody')}</p>
-            <div className="flex gap-3">
-              <button onClick={() => setDeleteAdminChallengeConfirm(null)} className="flex-1 rounded-card bg-theme-surface2 py-3 text-body text-theme-muted">{t('cancel')}</button>
-              <button
-                onClick={() => { deleteAdminChallenge.mutate(deleteAdminChallengeConfirm.id); setDeleteAdminChallengeConfirm(null) }}
-                disabled={deleteAdminChallenge.isPending}
-                className="flex-1 rounded-card bg-danger py-3 text-body font-semibold text-white disabled:opacity-60"
-              >
-                {deleteAdminChallenge.isPending ? t('deletingChallenge') : t('deleteChallengeButton')}
               </button>
             </div>
           </div>

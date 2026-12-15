@@ -24,7 +24,6 @@
 | `E_BANNED` | 403 | 계정이 정지된 상태입니다 | 정지된 계정으로 글쓰기·댓글 시도 |
 | `E_ADMIN_REQUIRED` | 403 | 관리자 권한이 필요합니다 | 관리자 전용 기능 접근 |
 | `E_MANAGER_REQUIRED` | 403 | 매니저만 완료 처리할 수 있습니다 | 챌린지 완료 처리 권한 없음 |
-| `E_CHALLENGE_OWNER_REQUIRED` | 403 | 챌린지 생성자만 접근할 수 있습니다 | 챌린지 수정·관리 권한 없음 |
 
 ## 리소스 없음 (Not Found)
 
@@ -35,10 +34,8 @@
 | `E_POST_NOT_FOUND` | 404 | 게시물을 찾을 수 없습니다 | 삭제되거나 없는 게시물 접근 |
 | `E_VIDEO_NOT_FOUND` | 404 | 영상을 찾을 수 없습니다 | 삭제되거나 없는 영상 접근 |
 | `E_COMMENT_NOT_FOUND` | 404 | 댓글을 찾을 수 없습니다 | 삭제되거나 없는 댓글 접근 |
-| `E_CHALLENGE_NOT_FOUND` | 404 | 챌린지를 찾을 수 없습니다 | 삭제되거나 없는 챌린지 접근 |
 | `E_JOB_NOT_FOUND` | 404 | 요청한 작업을 찾을 수 없습니다 | 만료되거나 없는 업로드 잡 조회 |
 | `E_PARTICIPATION_NOT_FOUND` | 404 | 참여 정보를 찾을 수 없습니다 | 참여 기록 없는 챌린지 작업 시도 |
-| `E_CHALLENGE_NOT_PARTICIPATING` | 404 | 참여 중인 챌린지가 아닙니다 | 미참여 챌린지에 업로드 시도 |
 
 ## 영상·업로드 (Video / Upload)
 
@@ -74,16 +71,8 @@
 
 | 코드 | HTTP | 사용자 메시지 | 발생 상황 |
 |------|------|--------------|-----------|
-| `E_CHALLENGE_FULL` | 400 | 모집 인원이 가득 찼습니다 | 정원 초과 챌린지 참여 시도 |
-| `E_CHALLENGE_CLOSED` | 400 | 모집이 마감된 챌린지입니다 | 마감된 챌린지 참여 시도 |
-| `E_CHALLENGE_ENDED` | 400 | 이미 종료된 챌린지입니다 | 종료된 챌린지 작업 시도 |
 | `E_CHALLENGE_EXPIRED` | 400 | 챌린지가 만료되었습니다 | 만료 후 챌린지 작업 시도 |
 | `E_CHALLENGE_INVALID` | 400 | 유효하지 않은 챌린지입니다 | 비활성·삭제 챌린지 접근 |
-| `E_CHALLENGE_NOT_JOINED` | 400 | 먼저 챌린지에 참여해주세요 | 미참여 상태로 챌린지 업로드 시도 |
-| `E_CHALLENGE_ALREADY_JOINED` | 409 | 이미 참여 중인 챌린지입니다 | 중복 챌린지 참여 시도 |
-| `E_CHALLENGE_ALREADY_COMPLETED` | 400 | 이미 완료한 챌린지는 취소할 수 없습니다 | 완료 후 참여 취소 시도 |
-| `E_CHALLENGE_TITLE_TAKEN` | 409 | 이미 사용 중인 타이틀입니다 | 챌린지 타이틀 중복 |
-| `E_CHALLENGE_CREATE_FAILED` | 500 | 챌린지 생성에 실패했습니다 | 챌린지 생성 중 서버 오류 |
 
 ## 관리자 전용 (Admin)
 

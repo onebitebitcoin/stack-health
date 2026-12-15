@@ -44,13 +44,7 @@
   "userNotFound": "존재하지 않는 사용자예요",
   "uploadCount": "{{count}}개 업로드",
   "tabVideos": "영상",
-  "tabChallenges": "챌린지",
-  "tabTitles": "타이틀",
   "noUserVideos": "아직 업로드한 영상이 없어요",
-  "noActiveChallenges": "참여 중인 챌린지가 없어요",
-  "challengeProgress": "{{progress}}% 달성",
-  "challengeCount": "{{upload}}/{{total}}회",
-  "noTitles": "아직 획득한 타이틀이 없어요",
   "historyTitle": "기록",
   "streakStart": "오늘 첫 기록을 남겨보세요!",
   "badge100": "100일 레전드",
@@ -110,6 +104,5 @@
   "orangeWeekEmpty": "출석하면 이번 주 열매가 열려요",
   "orangeHelpCheckIn": "하루 한 번 출석하면 오렌지 1개를 받아요.",
   "orangeHelpProof": "같은 날 영상·사진으로 인증하면 1개 더 받아요. 하루 최대 2개예요.",
-  "orangeHelpTree": "나무 열매는 이번 주(월~일)에 받은 오렌지예요.",
-  "challengesLink": "챌린지 보기"
+  "orangeHelpTree": "나무 열매는 이번 주(월~일)에 받은 오렌지예요."
 }

@@ -32,20 +32,9 @@
   },
   "tagChallenge": {
     "category": "카테고리",
-    "challenge": "챌린지",
-    "challengeNone": "없음",
-    "challengeHas": "있음",
-    "challengeSelect": "챌린지를 선택하세요",
-    "challengeModalTitle": "챌린지 선택",
-    "challengeSearchPlaceholder": "챌린지 이름 검색...",
-    "challengeOngoing": "진행 중인 챌린지",
-    "challengeEmpty": "참여 중인 챌린지가 없어요",
-    "challengeSearchEmpty": "참여 중인 챌린지 중 검색 결과가 없어요",
     "categoryRequired": "카테고리를 선택해주세요.",
     "categoryBitcoin": "비트코인",
     "categoryDaily": "일상",
-    "participantCount": "{{count}}명 참여",
-    "participantSeparator": " · ",
     "next": "다음"
   },
   "record": {

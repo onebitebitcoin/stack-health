@@ -389,7 +389,6 @@ def run_full_pipeline(job: dict, status_callback=None) -> dict:
     from app.models.post import Post
     from app.models.user import User
     from app.models.video import Video
-    from app.routes.challenges import increment_challenge_upload
 
     start_time = time.time()
     r2 = _get_r2_client()
@@ -537,7 +536,6 @@ def run_full_pipeline(job: dict, status_callback=None) -> dict:
         db.add(video)
         db.flush()
 
-        challenge_id = job.get("challenge_id")
         post = Post(
             video_id=video.id,
             user_id=user_id,
@@ -548,7 +546,6 @@ def run_full_pipeline(job: dict, status_callback=None) -> dict:
             proof_image_url=final_proof_url,
             thumbnail_url=thumbnail_cdn_url,
             share_token=_generate_share_token(user_id),
-            challenge_id=int(challenge_id) if challenge_id is not None else None,
             # 기록한 그 시점의 시세를 박제한다. 나중에 조회하면 "지금" 가격이라
             # 의미가 달라지므로 여기서만 넣을 수 있다. 실패하면 None.
             btc_price_krw=_current_btc_price_krw(),
@@ -558,9 +555,6 @@ def run_full_pipeline(job: dict, status_callback=None) -> dict:
         # 업로드한 날의 출석에 연결한다 (출석 전이면 출석도 만든다) — 인증 오렌지 1개.
         from app.services.attendance import link_post
         link_post(db, post)
-
-        if challenge_id is not None:
-            increment_challenge_upload(db, user_id, int(challenge_id))
 
         user = db.query(User).filter(User.id == user_id).first()
         username = user.username if user else str(user_id)

@@ -35,7 +35,6 @@ export default function BottomNav() {
           <span>{t('nav.attendance')}</span>
         </NavLink>
 
-        {/* 챌린지는 하단 탭에서 빠지고 프로필 화면의 링크로 들어간다 (사이드 메뉴에는 남는다) */}
         <NavLink to="/videos" className={navItem}>
           <Clapperboard size={22} strokeWidth={1.75} />
           <span>{t('nav.videos')}</span>

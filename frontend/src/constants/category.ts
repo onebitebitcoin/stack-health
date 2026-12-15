@@ -4,7 +4,7 @@
  * Orange Story는 "비트코인" 활동(공부·결제·노드·모임 등)과 그 밖의 "일상"
  * 두 축으로만 기록을 나눈다.
  *
- * DB(posts.tags[0], challenges.categories)에는 이 한글 원본 문자열이 그대로 저장된다.
+ * DB(posts.tags[0])에는 이 한글 원본 문자열이 그대로 저장된다.
  * 값을 바꾸면 별도 alembic 데이터 마이그레이션이 필요하다.
  */
 export const MAIN_CATEGORIES = ['비트코인', '일상'] as const

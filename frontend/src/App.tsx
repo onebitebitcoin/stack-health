@@ -19,17 +19,11 @@ import UserProfilePage from './pages/UserProfilePage'
 
 // 나머지는 lazy load
 const UploadPage = lazy(() => import('./pages/UploadPage'))
-const ChallengePage = lazy(() => import('./pages/ChallengePage'))
-const ChallengeCreatePage = lazy(() => import('./pages/ChallengeCreatePage'))
 const ProfilePage = lazy(() => import('./pages/ProfilePage'))
 const AdminPage = lazy(() => import('./pages/AdminPage'))
 const TermsPage = lazy(() => import('./pages/TermsPage'))
 const TeamPage = lazy(() => import('./pages/TeamPage'))
 const SetupUsernamePage = lazy(() => import('./pages/SetupUsernamePage'))
-const MyChallengeDashboardPage = lazy(() => import('./pages/MyChallengeDashboardPage'))
-const ChallengeDashboardPage = lazy(() => import('./pages/ChallengeDashboardPage'))
-const ChallengeDetailPage = lazy(() => import('./pages/ChallengeDetailPage'))
-const ChallengeEditPage = lazy(() => import('./pages/ChallengeEditPage'))
 const SettingsPage = lazy(() => import('./pages/SettingsPage'))
 const SharedVideoPage = lazy(() => import('./pages/SharedVideoPage'))
 const LightningWalletGuidePage = lazy(() => import('./pages/LightningWalletGuidePage'))
@@ -137,12 +131,9 @@ function Layout() {
         <Route path="/" element={<AttendanceHomePage />} />
         <Route path="/videos" element={<FeedPage />} />
         <Route path="/upload" element={<RequireAuth><UploadPage /></RequireAuth>} />
-        <Route path="/challenges" element={<RequireAuth><ChallengePage /></RequireAuth>} />
-        <Route path="/challenges/create" element={<RequireAuth><ChallengeCreatePage /></RequireAuth>} />
-        <Route path="/challenges/:id" element={<RequireAuth><ChallengeDetailPage /></RequireAuth>} />
-        <Route path="/challenges/:id/edit" element={<RequireAuth><ChallengeEditPage /></RequireAuth>} />
-        <Route path="/my-challenges" element={<RequireAuth><MyChallengeDashboardPage /></RequireAuth>} />
-        <Route path="/challenges/:id/dashboard" element={<RequireAuth><ChallengeDashboardPage /></RequireAuth>} />
+        {/* 챌린지 기능은 없어졌다. 예전 링크는 출석 홈으로 보낸다 */}
+        <Route path="/challenges/*" element={<Navigate to="/" replace />} />
+        <Route path="/my-challenges" element={<Navigate to="/" replace />} />
         <Route path="/profile" element={<RequireAuth><ProfilePage /></RequireAuth>} />
         <Route path="/setup-username" element={<SetupUsernamePage />} />
         <Route path="/users/:userId" element={<RequireAuth><UserProfilePage /></RequireAuth>} />

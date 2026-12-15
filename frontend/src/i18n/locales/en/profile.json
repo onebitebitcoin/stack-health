@@ -44,13 +44,7 @@
   "userNotFound": "This user doesn't exist",
   "uploadCount": "{{count}} uploads",
   "tabVideos": "Videos",
-  "tabChallenges": "Challenges",
-  "tabTitles": "Titles",
   "noUserVideos": "No videos uploaded yet",
-  "noActiveChallenges": "Not in any challenges yet",
-  "challengeProgress": "{{progress}}% complete",
-  "challengeCount": "{{upload}}/{{total}}",
-  "noTitles": "No titles earned yet",
   "historyTitle": "Records",
   "streakStart": "Post your first record today!",
   "badge100": "100-Day Legend",
@@ -110,6 +104,5 @@
   "orangeWeekEmpty": "Check in to grow fruit this week",
   "orangeHelpCheckIn": "Check in once a day for 1 orange.",
   "orangeHelpProof": "Prove it with a video or photo the same day for 1 more. Up to 2 a day.",
-  "orangeHelpTree": "Fruit on the tree shows oranges earned this week (Mon–Sun).",
-  "challengesLink": "Challenges"
+  "orangeHelpTree": "Fruit on the tree shows oranges earned this week (Mon–Sun)."
 }

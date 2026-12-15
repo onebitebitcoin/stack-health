@@ -11,7 +11,6 @@ from sqlalchemy.orm import Session, selectinload
 
 from app.config import settings as app_settings
 from app.database import get_db
-from app.models.challenge import ChallengeParticipation
 from app.models.comment import Comment
 from app.models.comment_like import CommentLike
 from app.models.notification import Notification
@@ -22,7 +21,6 @@ from app.models.user import User
 from app.models.video import Video
 from sqlalchemy import func as sqlfunc
 from app.routes.auth import get_active_user, get_current_user, get_optional_user
-from app.routes.challenges import increment_challenge_upload
 from app.schemas.video import (
     CAPTION_MAX_LEN,
     ConfirmUploadRequest,
@@ -203,7 +201,6 @@ def confirm_upload(
         workout_end=req.workout_end,
         proof_image_url=req.proof_image_url,
         share_token=generate_share_token(current_user.id),
-        challenge_id=req.challenge_id,
         visibility=req.visibility,
         published_at=initial_published_at(req.visibility),
         btc_price_krw=get_btc_price_krw(),  # 조회 실패 시 None — 업로드는 계속 진행
@@ -211,9 +208,6 @@ def confirm_upload(
     db.add(post)
     db.flush()
     attendance_service.link_post(db, post)
-
-    if req.challenge_id:
-        increment_challenge_upload(db, current_user.id, req.challenge_id)
 
     db.commit()
     db.refresh(post)
@@ -240,7 +234,6 @@ def confirm_upload(
         subtitle_status=video.subtitle_status,
         avatar_url=current_user.avatar_url,
         profile_color=(current_user.app_settings or {}).get("profile_color"),
-        challenge_id=post.challenge_id,
         visibility=post.visibility,
     )
     return {"data": {"post": post_schema}}
@@ -320,7 +313,6 @@ def my_posts(
                 subtitle_status=post.video.subtitle_status,
                 avatar_url=current_user.avatar_url,
                 profile_color=(current_user.app_settings or {}).get("profile_color"),
-                challenge_id=post.challenge_id,
                 visibility=post.visibility,
             )
         )
@@ -373,7 +365,6 @@ def get_post_by_share_token(
         subtitle_status=video.subtitle_status,
         avatar_url=user.avatar_url,
         profile_color=(user.app_settings or {}).get("profile_color"),
-        challenge_id=post.challenge_id,
         visibility=post.visibility,
     )
     return {"data": {"post": post_schema}}
@@ -423,7 +414,6 @@ def get_post(
         subtitle_status=video.subtitle_status,
         avatar_url=user.avatar_url,
         profile_color=(user.app_settings or {}).get("profile_color"),
-        challenge_id=post.challenge_id,
         visibility=post.visibility,
     )
     return {"data": {"post": post_schema}}
@@ -498,7 +488,6 @@ def update_post(
         subtitle_status=video.subtitle_status if video else "skipped",
         avatar_url=user.avatar_url if user else None,
         profile_color=(user.app_settings or {}).get("profile_color") if user else None,
-        challenge_id=post.challenge_id,
         visibility=post.visibility,
     )
     return {"data": {"post": post_schema}}
@@ -525,20 +514,6 @@ def delete_post(
     comment_ids = db.query(Comment.id).filter(Comment.post_id == post_id)
     db.query(CommentLike).filter(CommentLike.comment_id.in_(comment_ids)).delete(synchronize_session=False)
     db.query(Comment).filter(Comment.post_id == post_id).delete()
-
-    if post.challenge_id:
-        participation = (
-            db.query(ChallengeParticipation)
-            .filter(
-                ChallengeParticipation.challenge_id == post.challenge_id,
-                ChallengeParticipation.user_id == post.user_id,
-            )
-            .first()
-        )
-        if participation and participation.upload_count > 0:
-            participation.upload_count -= 1
-            if participation.completed_at is not None and participation.upload_count < participation.challenge.condition_value:
-                participation.completed_at = None
 
     db.delete(post)
     if video:
@@ -842,7 +817,6 @@ def _r2_upload_and_enqueue(
     duration_sec: int,
     caption: str | None,
     tags_list: list[str],
-    challenge_id: int | None,
     workout_start: str | None,
     workout_end: str | None,
     audio_duration_sec: int,
@@ -903,7 +877,6 @@ def _r2_upload_and_enqueue(
             duration_sec=duration_sec,
             caption=caption,
             tags=tags_list,
-            challenge_id=challenge_id,
             workout_start=workout_start,
             workout_end=workout_end,
             user_id=user_id,
@@ -935,7 +908,6 @@ async def upload_pipeline(
     duration_sec: int = Form(...),
     caption: str | None = Form(None),
     tags: str = Form("[]"),
-    challenge_id: int | None = Form(None),
     workout_start: str | None = Form(None),
     workout_end: str | None = Form(None),
     audio: UploadFile | None = File(None),
@@ -1004,7 +976,6 @@ async def upload_pipeline(
         duration_sec=duration_sec,
         caption=caption,
         tags_list=tags_list,
-        challenge_id=challenge_id,
         workout_start=workout_start,
         workout_end=workout_end,
         audio_duration_sec=audio_duration_sec,
@@ -1076,7 +1047,6 @@ def _r2_upload_and_enqueue_multi(
     user_id: int,
     caption: str | None,
     tags_list: list[str],
-    challenge_id: int | None,
     workout_start: str | None,
     workout_end: str | None,
     audio_duration_sec: int,
@@ -1123,7 +1093,6 @@ def _r2_upload_and_enqueue_multi(
             user_id=user_id,
             caption=caption,
             tags=tags_list,
-            challenge_id=challenge_id,
             workout_start=workout_start,
             workout_end=workout_end,
             audio_r2_key=audio_r2_key,
@@ -1217,7 +1186,6 @@ async def upload_multi(
     items_meta: str = Form(...),
     caption: str | None = Form(None),
     tags: str = Form("[]"),
-    challenge_id: int | None = Form(None),
     workout_start: str | None = Form(None),
     workout_end: str | None = Form(None),
     audio: UploadFile | None = File(None),
@@ -1314,7 +1282,6 @@ async def upload_multi(
         user_id=current_user.id,
         caption=caption,
         tags_list=tags_list,
-        challenge_id=challenge_id,
         workout_start=workout_start,
         workout_end=workout_end,
         audio_duration_sec=audio_duration_sec,

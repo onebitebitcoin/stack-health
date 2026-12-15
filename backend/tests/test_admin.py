@@ -135,6 +135,22 @@ def test_admin_delete_user_success(client: TestClient, db: Session) -> None:
     assert detail_res.status_code == 404
 
 
+def test_admin_delete_user_removes_attendance(client: TestClient, db: Session) -> None:
+    """출석 기록이 있는 사용자도 삭제되고, 출석 행이 함께 지워진다 (attendances.user_id FK)."""
+    from app.models.attendance import Attendance
+    from app.services import attendance as attendance_service
+
+    admin_token = _reg_admin(client, db)
+    _, user = _reg(client, email="att@x.com", username="attuser")
+    attendance_service.check_in(db, user["id"], ["운동"], "5km")
+    db.commit()
+
+    res = client.delete(f"/api/v1/admin/users/{user['id']}", headers=_auth(admin_token))
+    assert res.status_code == 200, res.text
+    db.expire_all()
+    assert db.query(Attendance).filter(Attendance.user_id == user["id"]).count() == 0
+
+
 def test_admin_delete_user_with_legacy_reward_points_table(client: TestClient, db: Session) -> None:
     """포인트(땀방울) 체계 제거로 RewardPoint 모델은 삭제됐지만, DROP 마이그레이션이
     배포 창 문제로 지연되는 동안에는 운영 DB에 reward_points 테이블이 그대로 남아 있을 수

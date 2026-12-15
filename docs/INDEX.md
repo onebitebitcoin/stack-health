@@ -33,9 +33,9 @@ bitcoiners/
 | 업로드 플로우 (단계별 UI) | `frontend/src/pages/upload/Step*.tsx` + `UploadPage.tsx` |
 | API 클라이언트/타입 | `frontend/src/api/client.ts`, `types.ts`, `errors.ts` |
 | 전역 상태 (auth/theme/ui) | `frontend/src/store/auth.ts`, `theme.ts`, `ui.ts` (Zustand) |
-| 번역/문구 수정 (i18n) | `frontend/src/i18n/index.ts`(초기화·언어 감지) + `frontend/src/i18n/locales/{ko,en}/*.json`(네임스페이스 10개: common/auth/feed/upload/challenge/profile/admin/errors/notification/survey) — ko/en 키 집합이 반드시 일치해야 함 |
+| 번역/문구 수정 (i18n) | `frontend/src/i18n/index.ts`(초기화·언어 감지) + `frontend/src/i18n/locales/{ko,en}/*.json`(네임스페이스 10개: common/auth/feed/upload/profile/admin/errors/notification/survey/attendance) — ko/en 키 집합이 반드시 일치해야 함 |
 | 어드민 기능 | `backend/app/routes/admin.py` + `frontend/src/pages/AdminPage.tsx` + `backend/tests/test_admin.py` |
-| 챌린지 기능 | `backend/app/{routes,models,schemas}/challenge*.py` + `frontend/src/pages/Challenge*.tsx` |
+| 챌린지 (제거됨) | 2026-12-15 화면·API·업로드 연결을 지웠다. `models/challenge.py` 와 `challenges`·`challenge_participations` 테이블, `posts.challenge_id` 컬럼은 배포 창 때문에 남겼고 다음 배포의 contract 마이그레이션에서 DROP 한다. 예전 `/challenges` 링크는 `/` 로 보낸다(`App.tsx`) |
 | 게시물 글 수정 | `PATCH /videos/posts/{id}` (`backend/app/routes/videos.py`, `PostUpdateRequest`) + `frontend/src/pages/PostEditPage.tsx` (`/posts/:id/edit`) |
 | 게시물 공개 범위 (공개/비공개) | `posts.visibility` 컬럼 + `backend/app/services/post_visibility.py`(판정 단일 원본) + `backend/app/routes/{feed,users,comments,videos}.py` 필터 + `backend/app/main.py`(비공개는 OG 태그를 만들지 않는다) + 업로드 선택 `frontend/src/pages/upload/StepMeta.tsx`, 사후 전환 `frontend/src/pages/{ProfilePage,PostEditPage}.tsx` + `backend/tests/test_post_visibility.py`. **비공개는 챌린지 개설자의 검증 화면(`GET /challenges/{id}/videos`)과 내 기록(캘린더·오렌지 나무·`/users/me/stats`)에서는 빠지지 않는다** — 의도된 예외이니 필터를 추가하지 마라 |
 | 피드·공개 프로필 정렬 순서 | `posts.published_at`(공개된 시각) + `post_visibility.publish_order_key()`(정렬식 단일 원본, `COALESCE(published_at, created_at)`). **업로드 시각(`created_at`)으로 정렬하지 마라** — 비공개로 올려 둔 영상을 나중에 공개하면 과거 업로드 위치에 묻힌다. `published_at` 은 처음 공개되는 순간 한 번만 적고 이후 바꾸지 않는다(공개·비공개를 반복해 피드 상단을 다시 차지하는 것을 막는다). 피드 커서는 post_id 를 그대로 쓰되 `(공개 시각, id)` 복합 키로 이어 붙인다 — `backend/app/routes/feed.py` |
@@ -58,9 +58,9 @@ bitcoiners/
 - **진입점**: `app/main.py` — FastAPI app, 라우터 등록, 정적 SPA fallback
 - **설정**: `app/config.py` (pydantic settings, `.env` 로드)
 - **DB**: `app/database.py` / 마이그레이션 `alembic/`
-- **routes/** (도메인별 API): `auth` `videos` `feed` `admin` `comments` `history` `challenges` `users` `survey` `notifications`
-- **models/** (SQLAlchemy): `user` `video` `post` `post_like` `post_view` `comment` `comment_like` `challenge` `admin_log` `lnauth_challenge` `app_links` `survey` `survey_response` `follow` `notification` `attendance` `harvest`(테이블만 남음, 다음 배포에서 DROP)
-- **schemas/** (Pydantic): `user` `video` `challenge` `survey`
+- **routes/** (도메인별 API): `auth` `videos` `feed` `admin` `comments` `history` `attendance` `users` `survey` `notifications`
+- **models/** (SQLAlchemy): `user` `video` `post` `post_like` `post_view` `comment` `comment_like` `challenge`(테이블만 남음, 다음 배포에서 DROP) `admin_log` `lnauth_challenge` `app_links` `survey` `survey_response` `follow` `notification` `attendance` `harvest`(테이블만 남음, 다음 배포에서 DROP)
+- **schemas/** (Pydantic): `user` `video` `attendance` `survey`
 - **services/** (비즈니스 로직):
   - `auth.py` JWT / `google_oauth.py` Google 로그인 / `lnauth.py` Lightning 로그인(LNURL-auth)
   - `timeframe.py` **날짜 경계 단일 원본** — `SERVICE_TZ`(Asia/Seoul) 고정. 캘린더·스트릭·나무 단계·일일 제한이 전부 여기를 거친다. 요청에서 타임존을 받지 않는다 / `share_token.py` 공유 링크 토큰
@@ -76,7 +76,6 @@ bitcoiners/
 - **SPA 라우트 → 페이지** (`src/pages/`):
   - `/` AttendanceHomePage(`pages/attendance/`), `/videos` FeedPage(쇼츠 + 활동 필터), `/upload` UploadPage(+`upload/Step*.tsx`), `/profile` ProfilePage
   - `/login` LoginPage (`/login/lightning` `/login/email` `/login/register`)
-  - `/challenges` ChallengePage (`create` `:id` `:id/edit` `:id/dashboard`, `/my-challenges`)
   - `/survey/:slug` SurveyPage (공개 익명 설문, 비로그인 접근)
   - `/admin/surveys` AdminSurveysListPage / `/admin/surveys/new` & `/:id/edit` AdminSurveyEditorPage / `/:id/responses` AdminSurveyResponsesPage
   - `/admin` AdminPage, `/notifications` NotificationsPage, `/settings`, `/team`, `/terms`
@@ -85,8 +84,8 @@ bitcoiners/
 - **api/**: `client.ts`(fetch wrapper) `types.ts` `errors.ts`
 - **store/** (Zustand): `auth` `theme` `ui` / **hooks/**: `useVersionCheck` `useUnreadNotifications`
 - **utils/**: `subtitles` `calendar` `profileColor` `videoFilter` / **lib/**: `constants` `platform` `share`
-- **constants/**: `category.ts` — 업로드 메인 카테고리 2종(`비트코인` `일상`), 리브랜딩(운동 전용 → 나의 비트코인 기록 전반)으로 도입된 단일 소스. DB(`posts.tags[0]`, `challenges.categories`)에 한글 원본 문자열 그대로 저장 — 값 변경 시 alembic 데이터 마이그레이션 필요
-- **i18n/**: `index.ts`(i18next 초기화, `localStorage` 기반 언어 감지) + `locales/{ko,en}/*.json`(네임스페이스 10개 — common/auth/feed/upload/challenge/profile/admin/errors/notification/survey). ko/en 키 집합이 반드시 일치해야 한다 — 한쪽에만 키를 추가하면 `fallbackLng: 'ko'` 설정 때문에 라이브러리가 에러 없이 다른 언어 UI에 한국어 원문을 그대로 섞어 보여준다
+- **constants/**: `category.ts` — 업로드 메인 카테고리 2종(`비트코인` `일상`), 리브랜딩(운동 전용 → 나의 비트코인 기록 전반)으로 도입된 단일 소스. DB(`posts.tags[0]`)에 한글 원본 문자열 그대로 저장 — 값 변경 시 alembic 데이터 마이그레이션 필요
+- **i18n/**: `index.ts`(i18next 초기화, `localStorage` 기반 언어 감지) + `locales/{ko,en}/*.json`(네임스페이스 10개 — common/auth/feed/upload/profile/admin/errors/notification/survey/attendance). ko/en 키 집합이 반드시 일치해야 한다 — 한쪽에만 키를 추가하면 `fallbackLng: 'ko'` 설정 때문에 라이브러리가 에러 없이 다른 언어 UI에 한국어 원문을 그대로 섞어 보여준다
 - **테스트**: 유닛 `src/__tests__/` (Vitest) / E2E `e2e/*.spec.ts` (Playwright, `06-i18n.spec.ts`는 언어 전환 스모크 테스트)
 - 빌드: `cd frontend && npm run build`
 

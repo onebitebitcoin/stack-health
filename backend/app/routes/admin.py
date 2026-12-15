@@ -10,6 +10,7 @@ from sqlalchemy.orm import Session
 from app.database import get_db
 from app.models.admin_log import AdminLog
 from app.models.app_links import AppLinks
+from app.models.attendance import Attendance
 from app.models.challenge import Challenge, ChallengeParticipation
 from app.models.comment import Comment
 from app.models.comment_like import CommentLike
@@ -193,7 +194,6 @@ def list_users(
     user_ids = [u.id for u in users]
 
     video_counts: dict = {}
-    challenge_counts: dict = {}
     referred_counts: dict = {}
     inviter_names: dict = {}
     if user_ids:
@@ -201,12 +201,6 @@ def list_users(
             db.query(Video.user_id, func.count(Video.id))
             .filter(Video.user_id.in_(user_ids), Video.status == "active")
             .group_by(Video.user_id)
-            .all()
-        )
-        challenge_counts = dict(
-            db.query(ChallengeParticipation.user_id, func.count(ChallengeParticipation.id))
-            .filter(ChallengeParticipation.user_id.in_(user_ids))
-            .group_by(ChallengeParticipation.user_id)
             .all()
         )
         # 이 유저들이 각각 데려온 가입자 수 (referred_by_id == 이 유저)
@@ -240,7 +234,6 @@ def list_users(
             "is_admin": u.is_admin,
             "auth_provider": _auth_provider(u),
             "video_count": video_counts.get(u.id, 0),
-            "challenge_count": challenge_counts.get(u.id, 0),
             "referred_count": referred_counts.get(u.id, 0),
             "referred_by_username": inviter_names.get(u.referred_by_id) if u.referred_by_id else None,
             "created_at": u.created_at.isoformat(),
@@ -313,6 +306,7 @@ def delete_user(
         synchronize_session=False
     )
     db.query(Comment).filter(Comment.user_id == user_id).delete(synchronize_session=False)
+    # 챌린지 기능은 없어졌지만 테이블이 다음 contract 배포까지 남아 FK 정리가 필요하다
     db.query(ChallengeParticipation).filter(ChallengeParticipation.user_id == user_id).delete(synchronize_session=False)
     # 타 게시물/댓글에 누른 좋아요/조회 행 삭제 (FK: post_like.user_id, post_view.user_id, comment_like.user_id)
     db.query(PostLike).filter(PostLike.user_id == user_id).delete(synchronize_session=False)
@@ -328,6 +322,8 @@ def delete_user(
     # TODO: 모든 슬롯이 DROP 마이그레이션 이후 코드로 넘어간 게 확인되면 이 블록은 제거한다.
     if inspect(db.bind).has_table("reward_points"):
         db.execute(text("DELETE FROM reward_points WHERE user_id = :uid"), {"uid": user_id})
+    # 출석은 users FK 를 가진다 (ondelete 없음). 게시물을 지운 뒤에 지워야 posts.attendance_id 가 걸리지 않는다.
+    db.query(Attendance).filter(Attendance.user_id == user_id).delete(synchronize_session=False)
 
     log = AdminLog(
         action="user_delete",
@@ -366,13 +362,6 @@ def get_user_detail(
         .all()
     )
 
-    participations = (
-        db.query(ChallengeParticipation)
-        .filter(ChallengeParticipation.user_id == user_id)
-        .order_by(ChallengeParticipation.joined_at.desc())
-        .all()
-    )
-
     return {
         "data": {
             "user": {
@@ -393,54 +382,6 @@ def get_user_detail(
                 }
                 for v in videos
             ],
-            "challenges": [
-                {
-                    "challenge_id": p.challenge_id,
-                    "title": p.challenge.title if p.challenge else "",
-                    "upload_count": p.upload_count,
-                    "condition_value": p.challenge.condition_value if p.challenge else 0,
-                    "completed": p.completed_at is not None,
-                    "joined_at": p.joined_at.isoformat(),
-                }
-                for p in participations
-            ],
-        }
-    }
-
-
-@router.get("/challenges")
-def admin_list_challenges(
-    db: Session = Depends(get_db),
-    _: User | None = Depends(require_admin),
-) -> dict:
-    challenges = db.query(Challenge).order_by(Challenge.created_at.desc()).all()
-
-    creator_ids = list({c.creator_id for c in challenges if c.creator_id})
-    creator_map: dict[int, User] = {}
-    if creator_ids:
-        creator_map = {u.id: u for u in db.query(User).filter(User.id.in_(creator_ids)).all()}
-
-    participant_counts: dict[int, int] = dict(
-        db.query(ChallengeParticipation.challenge_id, func.count(ChallengeParticipation.id))
-        .group_by(ChallengeParticipation.challenge_id)
-        .all()
-    )
-
-    return {
-        "data": {
-            "challenges": [
-                {
-                    "id": c.id,
-                    "title": c.title,
-                    "creator_username": creator_map[c.creator_id].username if c.creator_id and c.creator_id in creator_map else None,
-                    "is_active": c.is_active,
-                    "participant_count": participant_counts.get(c.id, 0),
-                    "created_at": c.created_at.isoformat() if c.created_at else None,
-                    "end_date": c.end_date.isoformat() if c.end_date else None,
-                }
-                for c in challenges
-            ],
-            "total": len(challenges),
         }
     }
 

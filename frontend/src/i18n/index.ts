@@ -6,7 +6,6 @@ import koCommon from './locales/ko/common.json'
 import koAuth from './locales/ko/auth.json'
 import koFeed from './locales/ko/feed.json'
 import koUpload from './locales/ko/upload.json'
-import koChallenge from './locales/ko/challenge.json'
 import koProfile from './locales/ko/profile.json'
 import koAdmin from './locales/ko/admin.json'
 import koErrors from './locales/ko/errors.json'
@@ -18,7 +17,6 @@ import enCommon from './locales/en/common.json'
 import enAuth from './locales/en/auth.json'
 import enFeed from './locales/en/feed.json'
 import enUpload from './locales/en/upload.json'
-import enChallenge from './locales/en/challenge.json'
 import enProfile from './locales/en/profile.json'
 import enAdmin from './locales/en/admin.json'
 import enErrors from './locales/en/errors.json'
@@ -36,7 +34,6 @@ i18n
         auth: koAuth,
         feed: koFeed,
         upload: koUpload,
-        challenge: koChallenge,
         profile: koProfile,
         admin: koAdmin,
         errors: koErrors,
@@ -49,7 +46,6 @@ i18n
         auth: enAuth,
         feed: enFeed,
         upload: enUpload,
-        challenge: enChallenge,
         profile: enProfile,
         admin: enAdmin,
         errors: enErrors,
@@ -61,7 +57,7 @@ i18n
     fallbackLng: 'ko',
     supportedLngs: ['ko', 'en'],
     defaultNS: 'common',
-    ns: ['common', 'auth', 'feed', 'upload', 'challenge', 'profile', 'admin', 'errors', 'notification', 'survey', 'attendance'],
+    ns: ['common', 'auth', 'feed', 'upload', 'profile', 'admin', 'errors', 'notification', 'survey', 'attendance'],
     detection: {
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: 'app-language',
