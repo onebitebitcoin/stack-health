@@ -12,7 +12,6 @@ vi.mock('../store/auth', () => ({
   useAuthStore: (sel: (s: unknown) => unknown) => sel({ user: { is_admin: true, username: 'admin' } }),
 }))
 vi.mock('./admin/AdminPayoutTab', () => ({ default: () => <div>payout-content</div> }))
-vi.mock('./admin/AdminHarvestTab', () => ({ default: () => <div>harvest-content</div> }))
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
 const mockClient = await import('../api/client').then((m) => m.default) as any
@@ -27,19 +26,18 @@ describe('AdminPage tabs', () => {
     const queryClient = new QueryClient({ defaultOptions: { queries: { retry: false } } })
     render(
       <QueryClientProvider client={queryClient}>
-        <MemoryRouter initialEntries={['/admin?tab=harvest']}>
+        <MemoryRouter initialEntries={['/admin?tab=payout']}>
           <AdminPage />
         </MemoryRouter>
       </QueryClientProvider>,
     )
     const tabs = screen.getAllByRole('tab')
-    expect(tabs).toHaveLength(5)
-    expect(tabs[4]).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getByText('harvest-content')).toBeInTheDocument()
-
-    await userEvent.click(tabs[3])
+    expect(tabs).toHaveLength(4)
+    expect(tabs[3]).toHaveAttribute('aria-selected', 'true')
     expect(screen.getByText('payout-content')).toBeInTheDocument()
-    expect(screen.getAllByRole('tab')[3]).toHaveAttribute('aria-selected', 'true')
-    expect(screen.getAllByRole('tab')[4]).toHaveAttribute('aria-selected', 'false')
+
+    await userEvent.click(tabs[0])
+    expect(screen.getAllByRole('tab')[0]).toHaveAttribute('aria-selected', 'true')
+    expect(screen.getAllByRole('tab')[3]).toHaveAttribute('aria-selected', 'false')
   })
 })

@@ -36,17 +36,35 @@ beforeEach(() => {
 })
 
 describe('비로그인 피드 접근', () => {
-  it('토큰 없이 / 에 들어오면 로그인으로 보내지 않고 피드를 불러온다', async () => {
+  it('토큰 없이 / 에 들어오면 로그인으로 보내지 않고 출석 안내와 달력을 보여 준다', async () => {
     // Arrange
-    mockClient.get.mockResolvedValue({ data: { data: { posts: [], next_cursor: null } } })
+    mockClient.get.mockImplementation((url: string) => {
+      if (url === '/attendance/calendar') return Promise.resolve({ data: { data: { month: '2026-12', today: '2026-12-15', days: [] } } })
+      if (url.startsWith('/attendance/days/')) return Promise.resolve({ data: { data: { day: '2026-12-15', total: 0, records: [], next_offset: null } } })
+      return Promise.resolve({ data: { data: {} } })
+    })
 
     // Act
     renderAppAt('/')
 
     // Assert
+    expect(await screen.findByText('로그인하고 오늘 출석하기')).toBeInTheDocument()
+    expect(await screen.findByText('이날은 출석한 사람이 없어요')).toBeInTheDocument()
+    expect(mockClient.get).not.toHaveBeenCalledWith('/attendance/me/today')
+    expect(window.location.pathname).toBe('/')
+  })
+
+  it('토큰 없이 /videos 에 들어오면 로그인으로 보내지 않고 피드를 불러온다', async () => {
+    // Arrange
+    mockClient.get.mockResolvedValue({ data: { data: { posts: [], next_cursor: null } } })
+
+    // Act
+    renderAppAt('/videos')
+
+    // Assert
     expect(await screen.findByText('아직 업로드된 영상이 없어요')).toBeInTheDocument()
     expect(mockClient.get).toHaveBeenCalledWith('/feed', { params: {} })
-    expect(window.location.pathname).toBe('/')
+    expect(window.location.pathname).toBe('/videos')
   })
 
   it('로그인이 필요한 페이지는 여전히 로그인으로 보낸다', async () => {

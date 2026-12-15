@@ -243,7 +243,7 @@ export default function UploadPage() {
 
   const handleJobCompleted = useCallback((token: string) => {
     stopPolling(); clearJob(); setShareToken(token); setDone(true)
-    for (const key of ['my-stats', 'my-posts', 'history', 'challenges', 'my-challenges-upload', 'feed'])
+    for (const key of ['my-stats', 'my-posts', 'history', 'challenges', 'my-challenges-upload', 'feed', 'attendance'])
       qc.invalidateQueries({ queryKey: [key] }).catch(() => undefined)
   }, [stopPolling, qc])
 

@@ -12,6 +12,7 @@ import koAdmin from './locales/ko/admin.json'
 import koErrors from './locales/ko/errors.json'
 import koNotification from './locales/ko/notification.json'
 import koSurvey from './locales/ko/survey.json'
+import koAttendance from './locales/ko/attendance.json'
 
 import enCommon from './locales/en/common.json'
 import enAuth from './locales/en/auth.json'
@@ -23,6 +24,7 @@ import enAdmin from './locales/en/admin.json'
 import enErrors from './locales/en/errors.json'
 import enNotification from './locales/en/notification.json'
 import enSurvey from './locales/en/survey.json'
+import enAttendance from './locales/en/attendance.json'
 
 i18n
   .use(LanguageDetector)
@@ -40,6 +42,7 @@ i18n
         errors: koErrors,
         notification: koNotification,
         survey: koSurvey,
+        attendance: koAttendance,
       },
       en: {
         common: enCommon,
@@ -52,12 +55,13 @@ i18n
         errors: enErrors,
         notification: enNotification,
         survey: enSurvey,
+        attendance: enAttendance,
       },
     },
     fallbackLng: 'ko',
     supportedLngs: ['ko', 'en'],
     defaultNS: 'common',
-    ns: ['common', 'auth', 'feed', 'upload', 'challenge', 'profile', 'admin', 'errors', 'notification', 'survey'],
+    ns: ['common', 'auth', 'feed', 'upload', 'challenge', 'profile', 'admin', 'errors', 'notification', 'survey', 'attendance'],
     detection: {
       order: ['localStorage', 'navigator'],
       lookupLocalStorage: 'app-language',

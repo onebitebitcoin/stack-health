@@ -25,6 +25,8 @@
   "networkError": "A network error occurred",
   "unknownError": "An unknown error occurred",
   "nav": {
+    "attendance": "Check-in",
+    "videos": "Videos",
     "feed": "Feed",
     "challenges": "Challenges",
     "upload": "Upload",

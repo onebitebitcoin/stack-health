@@ -291,26 +291,47 @@ export type SurveyAggregateValue = SurveyAggregateScaleValue | SurveyAggregateOp
 
 export type SurveyAggregate = Record<string, SurveyAggregateValue>
 
-// 수확 오렌지: 오렌지 개수만 다룬다(사토시/가격 노출 금지).
-export interface HarvestThisWeek {
-  start_date: string
-  end_date: string
-  /** 이번 주에 자라는 오렌지(예상치, 오르내릴 수 있음) */
-  oranges: number
-  /** 나무에 달 열매 수 (이번 주 오렌지 기준) */
-  fruit_count: number
-  /** 이번 주 전체 오렌지 중 내 몫(%) */
-  share_pct: number
+// 출석과 오렌지: 출석 1 + 같은 날 영상·사진 인증 1, 하루 최대 2 (docs/orange-tree.md)
+export interface AttendanceToday {
+  day: string
+  checked_in: boolean
+  activities: string[]
+  memo: string | null
+  /** 오늘 출석에 게시물이 연결됐는지 (인증 오렌지를 받았는지) */
+  has_proof: boolean
+  oranges_today: number
+  streak: number
+  orange_total: number
+  /** 이번 주(월~오늘) 받은 오렌지 — 프로필 나무 열매 */
+  week_oranges: number
 }
 
-export interface MyHarvest {
-  /** 지금까지 수확한 오렌지. 수확 대기분은 포함하지 않는다 */
-  total_collected: number
-  this_week: HarvestThisWeek
-  /** 끝난 주들의 수확 대기 오렌지 */
-  ripe_oranges: number
-  /** 관리자 스위치. false면 수확 버튼을 보이지 않는다 */
-  collect_enabled: boolean
-  /** 나무 열매 1개가 뜻하는 오렌지 개수 */
-  oranges_per_fruit: number
+export interface AttendanceCalendarDay {
+  day: string
+  count: number
+  mine: boolean
+}
+
+export interface AttendanceCalendar {
+  month: string
+  today: string
+  days: AttendanceCalendarDay[]
+}
+
+export interface AttendanceRecord {
+  user_id: number
+  username: string
+  avatar_url: string | null
+  profile_color: string | null
+  activities: string[]
+  memo: string | null
+  has_proof: boolean
+  is_me: boolean
+}
+
+export interface AttendanceDay {
+  day: string
+  total: number
+  records: AttendanceRecord[]
+  next_offset: number | null
 }

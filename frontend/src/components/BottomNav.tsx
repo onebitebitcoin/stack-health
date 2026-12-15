@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { Bell, Home, Plus, UserCircle, Target } from 'lucide-react'
+import { Bell, CalendarCheck, Clapperboard, Plus, UserCircle } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
 import { useUiStore } from '../store/ui'
@@ -31,13 +31,14 @@ export default function BottomNav() {
     <nav className="fixed bottom-0 left-0 right-0 z-50 border-t border-theme-border bg-theme-surface pb-safe lg:hidden" style={{ transform: 'translateZ(0)' }}>
       <div className="flex h-16 items-center justify-around">
         <NavLink to="/" end className={navItem}>
-          <Home size={22} strokeWidth={1.75} />
-          <span>{t('nav.feed')}</span>
+          <CalendarCheck size={22} strokeWidth={1.75} />
+          <span>{t('nav.attendance')}</span>
         </NavLink>
 
-        <NavLink to="/challenges" className={navItem}>
-          <Target size={22} strokeWidth={1.75} />
-          <span>{t('nav.challenges')}</span>
+        {/* 챌린지는 하단 탭에서 빠지고 프로필 화면의 링크로 들어간다 (사이드 메뉴에는 남는다) */}
+        <NavLink to="/videos" className={navItem}>
+          <Clapperboard size={22} strokeWidth={1.75} />
+          <span>{t('nav.videos')}</span>
         </NavLink>
 
         {/* FAB — 업로드 */}

@@ -1,5 +1,5 @@
 import { NavLink, useNavigate } from 'react-router-dom'
-import { Home, Plus, UserCircle, Target, Bell } from 'lucide-react'
+import { CalendarCheck, Clapperboard, Plus, UserCircle, Target, Bell } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useAuthStore } from '../store/auth'
 import LogoMark from './LogoMark'
@@ -33,8 +33,13 @@ export default function SideNav() {
       {/* 네비게이션 항목 */}
       <div className="flex flex-1 flex-col gap-1 px-3">
         <NavLink to="/" end className={navItem}>
-          <Home size={20} strokeWidth={1.5} />
-          <span>{t('nav.feed')}</span>
+          <CalendarCheck size={20} strokeWidth={1.5} />
+          <span>{t('nav.attendance')}</span>
+        </NavLink>
+
+        <NavLink to="/videos" className={navItem}>
+          <Clapperboard size={20} strokeWidth={1.5} />
+          <span>{t('nav.videos')}</span>
         </NavLink>
 
         <NavLink to="/challenges" className={navItem}>

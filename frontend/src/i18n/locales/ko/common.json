@@ -25,6 +25,8 @@
   "networkError": "네트워크 오류가 발생했습니다",
   "unknownError": "알 수 없는 오류가 발생했습니다",
   "nav": {
+    "attendance": "출석",
+    "videos": "인증 영상",
     "feed": "피드",
     "challenges": "챌린지",
     "upload": "업로드",

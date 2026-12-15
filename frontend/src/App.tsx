@@ -13,6 +13,7 @@ import { isFlutterWebView } from './lib/platform'
 
 // 초기 번들에 포함 (첫 화면 + 자주 방문하는 페이지)
 import FeedPage from './pages/FeedPage'
+import AttendanceHomePage from './pages/attendance/AttendanceHomePage'
 import LoginPage from './pages/LoginPage'
 import UserProfilePage from './pages/UserProfilePage'
 
@@ -56,7 +57,7 @@ const KNOWN_ROUTE_SEGMENTS = new Set([
   'login', 'upload', 'challenges', 'my-challenges',
   'profile', 'setup-username', 'users', 'admin', 'terms',
   'settings', 'team', 'share', 'register', 'lightning-guide',
-  'notifications', 'posts', 'survey', 'invite',
+  'notifications', 'posts', 'survey', 'invite', 'videos',
 ])
 
 function Layout() {
@@ -133,7 +134,8 @@ function Layout() {
         <Route path="/login/lightning" element={<LightningLoginPage />} />
         <Route path="/login/email" element={<EmailLoginPage />} />
         <Route path="/login/register" element={<RegisterPage />} />
-        <Route path="/" element={<FeedPage />} />
+        <Route path="/" element={<AttendanceHomePage />} />
+        <Route path="/videos" element={<FeedPage />} />
         <Route path="/upload" element={<RequireAuth><UploadPage /></RequireAuth>} />
         <Route path="/challenges" element={<RequireAuth><ChallengePage /></RequireAuth>} />
         <Route path="/challenges/create" element={<RequireAuth><ChallengeCreatePage /></RequireAuth>} />
@@ -161,7 +163,7 @@ function Layout() {
         <Route path="/admin/surveys/new" element={<AdminSurveyEditorPage />} />
         <Route path="/admin/surveys/:id/edit" element={<AdminSurveyEditorPage />} />
         <Route path="/admin/surveys/:id/responses" element={<AdminSurveyResponsesPage />} />
-        <Route path="/feed" element={<Navigate to="/" replace />} />
+        <Route path="/feed" element={<Navigate to="/videos" replace />} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
       </Suspense>
