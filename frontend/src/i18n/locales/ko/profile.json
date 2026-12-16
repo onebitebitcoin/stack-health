@@ -31,6 +31,7 @@
   "goToAdmin": "관리자 페이지로 이동",
   "myVideos": "내 영상",
   "videoCount": "{{count}}개",
+  "showMoreVideos": "더보기",
   "videosLoading": "불러오는 중...",
   "noVideos": "업로드한 영상이 없습니다",
   "deleteConfirmTitle": "영상 삭제",

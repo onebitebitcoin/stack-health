@@ -31,6 +31,7 @@
   "goToAdmin": "Go to Admin Panel",
   "myVideos": "My Videos",
   "videoCount": "{{count}} videos",
+  "showMoreVideos": "More",
   "videosLoading": "Loading...",
   "noVideos": "No videos uploaded yet",
   "deleteConfirmTitle": "Delete Video",

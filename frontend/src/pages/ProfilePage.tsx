@@ -3,7 +3,7 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import {
   ShieldCheck, Settings, Share2, Bell,
  Heart, Eye, MessageCircle, ArrowLeft, Trash2, Pencil,
-  Globe, Lock,
+  Globe, Lock, ChevronRight,
 } from 'lucide-react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,9 @@ import UserAvatar from '../components/UserAvatar'
 import OrangeTreeCard from '../components/OrangeTreeCard'
 
 
+// 내 영상 줄은 최근 영상부터 이만큼씩 보여 준다. 나머지는 줄 끝의 더보기로 이어서 연다.
+const MY_VIDEOS_PAGE_SIZE = 10
+
 export default function ProfilePage() {
   const { t } = useTranslation('profile')
   const user = useAuthStore((s) => s.user)
@@ -31,6 +34,7 @@ export default function ProfilePage() {
   const [selectedPosts, setSelectedPosts] = useState<HistoryWorkoutPost[]>([])
   const [videoIdx, setVideoIdx] = useState(0)
   const [deleteConfirmId, setDeleteConfirmId] = useState<number | null>(null)
+  const [visibleVideoCount, setVisibleVideoCount] = useState(MY_VIDEOS_PAGE_SIZE)
 
 
   const scrollContainerRef = useRef<HTMLDivElement>(null)
@@ -104,6 +108,8 @@ export default function ProfilePage() {
   })
 
   const myPosts = myPostsData?.posts ?? []
+  const visibleMyPosts = myPosts.slice(0, visibleVideoCount)
+  const hasMoreMyPosts = myPosts.length > visibleVideoCount
 
   // 공개 ↔ 비공개 전환. 비공개로 바꾸면 피드·타인 프로필·공유 링크에서 모두 빠진다.
   const visibilityMutation = useMutation({
@@ -224,7 +230,7 @@ export default function ProfilePage() {
             className="flex gap-2 overflow-x-auto px-4 pb-1"
             style={{ scrollbarWidth: 'none' }}
           >
-            {myPosts.map((post, idx) => {
+            {visibleMyPosts.map((post, idx) => {
               const isPending = Date.now() - new Date(post.created_at).getTime() < 24 * 60 * 60 * 1000
               return (
                 <div
@@ -305,6 +311,17 @@ export default function ProfilePage() {
                 </div>
               )
             })}
+            {hasMoreMyPosts && (
+              <button
+                type="button"
+                onClick={() => setVisibleVideoCount((n) => n + MY_VIDEOS_PAGE_SIZE)}
+                className="flex flex-shrink-0 flex-col items-center justify-center gap-1 rounded-card bg-theme-surface text-theme-muted hover:text-theme-primary transition-colors"
+                style={{ width: '20vw', maxWidth: 96, aspectRatio: '9/16' }}
+              >
+                <ChevronRight size={20} strokeWidth={1.75} />
+                <span className="text-label font-medium">{t('showMoreVideos')}</span>
+              </button>
+            )}
           </div>
         )}
       </div>
