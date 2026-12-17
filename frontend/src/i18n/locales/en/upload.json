@@ -5,8 +5,7 @@
     "tagChallenge": "Tags & Challenge",
     "record": "Voice Recording",
     "caption": "Caption & Photo",
-    "media": "Media",
-    "meta": "Description"
+    "media": "Media"
   },
   "media": {
     "title": "Add a video or photos",
@@ -15,7 +14,7 @@
     "counter": "Photos {{images}}/{{maxImages}} · Video {{video}}/1",
     "estimatedLength": "Estimated length ~{{seconds}}s",
     "tooLong": "Up to {{max}}s allowed",
-    "next": "Next",
+    "upload": "Upload",
     "videoLimit": "You can add only 1 video.",
     "imageLimit": "You can add up to {{max}} photos.",
     "unsupported": "Unsupported file type."
@@ -40,11 +39,7 @@
     "subtitleLanguage": "Subtitle language",
     "subtitleLanguageKo": "Korean",
     "subtitleLanguageEn": "English",
-    "subtitleLanguageAuto": "Auto detect",
-    "captionLabel": "Caption",
-    "captionOptional": "(optional)",
-    "captionPlaceholder": "Briefly describe today's record. #lightningpayment #bitcoinstudy",
-    "uploadStart": "Start upload"
+    "subtitleLanguageAuto": "Auto detect"
   },
   "edit": {
     "title": "Edit Post",

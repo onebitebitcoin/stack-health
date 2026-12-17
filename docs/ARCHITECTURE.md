@@ -53,7 +53,7 @@
 - SPA. 라우팅은 `src/App.tsx` (React Router + `RequireAuth` 가드).
 - 상태: Zustand(`store/` — auth/theme/ui) + TanStack Query(서버 상태).
 - API 호출은 전부 `src/api/client.ts` 경유. 에러 코드는 `ERR_CODE.md`와 동기.
-- 업로드 플로우는 단계형 컴포넌트(`pages/upload/StepMedia → StepSubtitle → StepMeta`).
+- 업로드는 한 화면(`pages/upload/StepMedia`)에서 영상·사진만 고르고 바로 올린다. 설명 글은 출석 한마디(`attendances.memo`)를 서버가 게시물 설명(`posts.caption`)으로 복사한다(`services/attendance.py`의 `link_post`·`sync_captions`).
 - 빌드 산출물은 Docker 이미지에 포함되어 backend가 서빙.
 
 ### Video Worker — `worker/` (독립 프로세스, systemd)

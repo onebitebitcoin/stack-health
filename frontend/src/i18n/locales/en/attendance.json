@@ -20,6 +20,7 @@
   "optional": "(optional)",
   "memoLabel": "Add a little detail",
   "memoPlaceholder": "e.g. Read up to chapter 3 of The Bitcoin Standard",
+  "memoHint": "This note also appears under your proof video.",
   "memoCount": "{{count}}/{{max}}",
   "uploadLabel": "Upload a video or photo",
   "proofCta": "Prove it with a video or photo for one more orange",

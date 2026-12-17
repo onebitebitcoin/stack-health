@@ -20,6 +20,7 @@
   "optional": "(선택)",
   "memoLabel": "조금 더 자세히",
   "memoPlaceholder": "예: 『비트코인 스탠다드』 3장까지, 40쪽 읽음",
+  "memoHint": "이 글은 인증 영상 아래에도 보입니다.",
   "memoCount": "{{count}}/{{max}}",
   "uploadLabel": "영상·사진 올리기",
   "proofCta": "영상·사진으로 인증하고 오렌지 더 받기",

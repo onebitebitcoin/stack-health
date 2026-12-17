@@ -119,9 +119,12 @@ export default function CheckInPage() {
                 rows={3}
                 className="resize-none rounded-card border border-theme-border bg-theme-surface px-4 py-3 text-body text-theme-primary placeholder:text-theme-muted focus:border-accent focus:outline-none"
               />
-              <span className="self-end text-label text-theme-muted tabular-nums">
-                {t('memoCount', { count: memo.length, max: MEMO_MAX_LEN })}
-              </span>
+              <div className="flex items-start justify-between gap-3 text-label text-theme-muted">
+                <span>{t('memoHint')}</span>
+                <span className="flex-shrink-0 tabular-nums">
+                  {t('memoCount', { count: memo.length, max: MEMO_MAX_LEN })}
+                </span>
+              </div>
             </div>
 
             <div className="flex flex-col gap-2">

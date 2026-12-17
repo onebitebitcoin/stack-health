@@ -27,17 +27,17 @@ bitcoiners/
 | 영상 업로드/스토리지 | `backend/app/routes/videos.py` + `backend/app/services/r2.py` (Cloudflare R2) |
 | 영상 인코딩/병합/자막 처리 | `worker/tasks/full_pipeline.py`(단일), `full_pipeline_multi.py`(다중 미디어), `compose.py`(영상+이미지 concat), `merge.py`, `subtitle_extract.py` + `backend/app/services/job_queue.py` (Redis 큐 enqueue) |
 | 영상 필터 (카툰·연필 스케치·오렌지 카툰·모네·흑백 카툰) | `backend/app/services/cartoon.py`(카툰 렌더러 + 공용 영상 변환 `filter_video`·`frame_renderer` — orange_cartoon용 영상 단위 밝기 기준 `_sample_video_tone_range`도 여기 있다) + `backend/app/services/sketch.py`(연필 스케치 렌더러 — 문턱값 없이 윤곽 세기를 연필 농도로 옮겨 깜빡임이 적다. 오렌지·흑백 카툰이 쓰는 윤곽선 `_line_mask`·휘도 `_reference_gray`·종이 결도 여기 있다) + `backend/app/services/orange_cartoon.py`(오렌지·먹 2색 리노컷 렌더러, `sample_tone_range` — 영상 전체 샘플로 밝기 기준을 한 번만 계산해 구간 병렬에서도 톤이 일정하다) + `backend/app/services/monet.py`(모네 인상주의 유화 렌더러 — 색 연산은 짧은 변 360px 작업 해상도에서 끝내고 원본 해상도에서는 캔버스 결만 곱해 기존 필터보다 빠르다) + `backend/app/services/mono_cartoon.py`(흑백 카툰 렌더러 — 오렌지 카툰과 같은 영상 단위 밝기 기준 위에 흰색·회색 2단계·먹 톤과 먹 윤곽선을 찍는다) + `POST /videos/filter-preview`(1프레임 미리보기, `video_filter=cartoon|sketch|orange_cartoon|monet|mono_cartoon`) + `worker/tasks/full_pipeline_multi.py`(`_apply_video_filter`) + `frontend/src/pages/upload/StepMedia.tsx`(효과 선택 드롭다운 UI) + `frontend/src/utils/videoFilter.ts`(옵션 목록·타입·배지 — `''`·`cartoon`·`sketch`·`orange_cartoon`·`monet`·`mono_cartoon`, 모네에는 "자연 배경 추천" 배지). 운동열(`heat`/`cartoon_heat`)·발자국(`footsteps`) 필터와 mediapipe 의존성은 v0.24.0 에서 제거됐다 |
-| 다중 미디어 업로드 (영상≤1+이미지≤5) | `frontend/src/pages/upload/Step{Media,Meta}.tsx`(미디어 → 설명 두 단계, 자막 단계와 카테고리 선택은 2026-12-16 제거) → `POST /videos/upload-multi` → `worker/tasks/full_pipeline_multi.py` (`docs/PLAN-2026-06-29-upload-multi-media.md`) |
+| 다중 미디어 업로드 (영상≤1+이미지≤5) | `frontend/src/pages/upload/StepMedia.tsx`(영상·사진만 고르고 바로 올리는 한 단계. 설명 글은 출석 한마디가 대신한다 — `services/attendance.py`의 `link_post`·`sync_captions`. 자막 단계와 카테고리 선택은 2026-12-16, 설명 단계는 2026-12-17 제거) → `POST /videos/upload-multi` → `worker/tasks/full_pipeline_multi.py` (`docs/PLAN-2026-06-29-upload-multi-media.md`) |
 | 자막 (Whisper 환각 필터 등) | `backend/app/services/subtitles.py` + `worker/tasks/subtitle.py` |
 | 프론트 페이지 수정 | `frontend/src/pages/<페이지>.tsx` (라우팅: `frontend/src/App.tsx`) |
-| 업로드 플로우 (단계별 UI) | `frontend/src/pages/upload/Step*.tsx` + `UploadPage.tsx` |
+| 업로드 플로우 (UI) | `frontend/src/pages/upload/StepMedia.tsx` + `UploadPage.tsx` |
 | API 클라이언트/타입 | `frontend/src/api/client.ts`, `types.ts`, `errors.ts` |
 | 전역 상태 (auth/theme/ui) | `frontend/src/store/auth.ts`, `theme.ts`, `ui.ts` (Zustand) |
 | 번역/문구 수정 (i18n) | `frontend/src/i18n/index.ts`(초기화·언어 감지) + `frontend/src/i18n/locales/{ko,en}/*.json`(네임스페이스 10개: common/auth/feed/upload/profile/admin/errors/notification/survey/attendance) — ko/en 키 집합이 반드시 일치해야 함 |
 | 어드민 기능 | `backend/app/routes/admin.py` + `frontend/src/pages/AdminPage.tsx` + `backend/tests/test_admin.py` |
 | 챌린지 (제거됨) | 2026-12-15 화면·API·업로드 연결을 지웠다. 테이블(`challenges`·`challenge_participations`)과 `posts.challenge_id` 컬럼은 v0.42.0 의 contract 마이그레이션 `b7d2c9e1f304` 에서 지웠다(수확 `harvest_*` 테이블도 함께). 예전 `/challenges` 링크는 `/` 로 보낸다(`App.tsx`) |
 | 게시물 글 수정 | `PATCH /videos/posts/{id}` (`backend/app/routes/videos.py`, `PostUpdateRequest`) + `frontend/src/pages/PostEditPage.tsx` (`/posts/:id/edit`) |
-| 게시물 공개 범위 (공개/비공개) | `posts.visibility` 컬럼 + `backend/app/services/post_visibility.py`(판정 단일 원본) + `backend/app/routes/{feed,users,comments,videos}.py` 필터 + `backend/app/main.py`(비공개는 OG 태그를 만들지 않는다) + 업로드 선택 `frontend/src/pages/upload/StepMeta.tsx`, 사후 전환 `frontend/src/pages/{ProfilePage,PostEditPage}.tsx` + `backend/tests/test_post_visibility.py`. **비공개는 챌린지 개설자의 검증 화면(`GET /challenges/{id}/videos`)과 내 기록(출석 달력의 내 영상 썸네일·오렌지 나무·`/users/me/stats`)에서는 빠지지 않는다** — 의도된 예외이니 필터를 추가하지 마라 |
+| 게시물 공개 범위 (공개/비공개) | `posts.visibility` 컬럼 + `backend/app/services/post_visibility.py`(판정 단일 원본) + `backend/app/routes/{feed,users,comments,videos}.py` 필터 + `backend/app/main.py`(비공개는 OG 태그를 만들지 않는다) + 업로드는 항상 공개(`frontend/src/pages/UploadPage.tsx`), 사후 전환 `frontend/src/pages/{ProfilePage,PostEditPage}.tsx` + `backend/tests/test_post_visibility.py`. **비공개는 챌린지 개설자의 검증 화면(`GET /challenges/{id}/videos`)과 내 기록(출석 달력의 내 영상 썸네일·오렌지 나무·`/users/me/stats`)에서는 빠지지 않는다** — 의도된 예외이니 필터를 추가하지 마라 |
 | 피드·공개 프로필 정렬 순서 | `posts.published_at`(공개된 시각) + `post_visibility.publish_order_key()`(정렬식 단일 원본, `COALESCE(published_at, created_at)`). **업로드 시각(`created_at`)으로 정렬하지 마라** — 비공개로 올려 둔 영상을 나중에 공개하면 과거 업로드 위치에 묻힌다. `published_at` 은 처음 공개되는 순간 한 번만 적고 이후 바꾸지 않는다(공개·비공개를 반복해 피드 상단을 다시 차지하는 것을 막는다). 피드 커서는 post_id 를 그대로 쓰되 `(공개 시각, id)` 복합 키로 이어 붙인다 — `backend/app/routes/feed.py` |
 | 팔로우 | `backend/app/models/follow.py` + `app/routes/users.py`(follow/followers/following) + `frontend/src/pages/{UserProfilePage,FollowListPage}.tsx` |
 | 알림 (인앱) | `backend/app/models/notification.py` + `app/services/notification.py` + `app/routes/notifications.py` + `frontend/src/pages/NotificationsPage.tsx`(`/notifications`) + `frontend/src/hooks/useUnreadNotifications.ts` |
@@ -74,7 +74,7 @@ bitcoiners/
 
 - **진입점**: `src/main.tsx` → `src/App.tsx` (React Router 라우팅 + RequireAuth)
 - **SPA 라우트 → 페이지** (`src/pages/`):
-  - `/` AttendanceHomePage(`pages/attendance/`), `/check-in` CheckInPage(하단 + 버튼, 오늘의 출석 등록·수정), `/videos` FeedPage(쇼츠, 메뉴 이름 "인증"), `/upload` UploadPage(+`upload/Step*.tsx`), `/profile` ProfilePage
+  - `/` AttendanceHomePage(`pages/attendance/`), `/check-in` CheckInPage(하단 + 버튼, 오늘의 출석 등록·수정), `/videos` FeedPage(쇼츠, 메뉴 이름 "인증"), `/upload` UploadPage(+`upload/StepMedia.tsx`), `/profile` ProfilePage
   - `/login` LoginPage (`/login/lightning` `/login/email` `/login/register`)
   - `/survey/:slug` SurveyPage (공개 익명 설문, 비로그인 접근)
   - `/admin/surveys` AdminSurveysListPage / `/admin/surveys/new` & `/:id/edit` AdminSurveyEditorPage / `/:id/responses` AdminSurveyResponsesPage

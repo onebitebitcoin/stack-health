@@ -27,7 +27,7 @@ function buildProps(overrides: Partial<React.ComponentProps<typeof StepMedia>> =
     onReorder: vi.fn(),
     estimatedSeconds: 0,
     error: '',
-    onNext: vi.fn(),
+    onSubmit: vi.fn(),
     videoFilter: '' as const,
     setVideoFilter: vi.fn(),
     ...overrides,
@@ -37,7 +37,7 @@ function buildProps(overrides: Partial<React.ComponentProps<typeof StepMedia>> =
 describe('StepMedia', () => {
   it('아이템이 없으면 다음 버튼이 비활성', () => {
     render(<StepMedia {...buildProps()} />)
-    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '올리기' })).toBeDisabled()
   })
 
   it('아이템을 렌더한다', () => {
@@ -49,15 +49,15 @@ describe('StepMedia', () => {
   it('예상 길이가 60초를 초과하면 다음 버튼 비활성', () => {
     const items = [makeItem('video', 'b', 65)]
     render(<StepMedia {...buildProps({ items, estimatedSeconds: 65 })} />)
-    expect(screen.getByRole('button', { name: '다음' })).toBeDisabled()
+    expect(screen.getByRole('button', { name: '올리기' })).toBeDisabled()
   })
 
-  it('정상 구성이면 다음 클릭 시 onNext 호출', async () => {
-    const onNext = vi.fn()
+  it('정상 구성이면 올리기 클릭 시 onSubmit 호출', async () => {
+    const onSubmit = vi.fn()
     const items = [makeItem('image', 'a')]
-    render(<StepMedia {...buildProps({ items, estimatedSeconds: 3, onNext })} />)
-    await userEvent.click(screen.getByRole('button', { name: '다음' }))
-    expect(onNext).toHaveBeenCalledOnce()
+    render(<StepMedia {...buildProps({ items, estimatedSeconds: 3, onSubmit })} />)
+    await userEvent.click(screen.getByRole('button', { name: '올리기' }))
+    expect(onSubmit).toHaveBeenCalledOnce()
   })
 
   it('삭제 버튼 클릭 시 onRemove(id) 호출', async () => {

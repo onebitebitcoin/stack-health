@@ -6,6 +6,8 @@
   하루 최대 2개이고, 여러 번 올려도 늘지 않는다.
 - 오렌지는 저장하지 않는다. 출석 행과 posts.attendance_id 에서 매번 계산한다.
   그래서 게시물을 지우면 그날의 인증 오렌지도 함께 빠진다.
+- 출석의 한마디(memo)가 그날 인증 게시물의 설명(posts.caption)이다. 업로드 화면은 설명을 받지 않고,
+  출석에서 한마디를 고치면 연결된 게시물의 설명도 같이 바뀐다. 쇼츠·공유 화면은 caption 을 그대로 읽는다.
 
 주간 1,008개 배분(삭제된 services/harvest.py)을 대신한다.
 """
@@ -130,13 +132,23 @@ def check_in(
     row.activities = json.dumps(picked, ensure_ascii=False)
     row.memo = note
     db.flush()
+    sync_captions(db, row)
     return row
+
+
+def sync_captions(db: Session, row: Attendance) -> None:
+    """출석 한마디를 그 출석에 연결된 게시물 설명으로 복사한다."""
+    for post in db.query(Post).filter(Post.attendance_id == row.id).all():
+        post.caption = row.memo
+    db.flush()
 
 
 def link_post(db: Session, post: Post) -> Attendance:
     """게시물을 그날 출석에 연결한다. 출석 전에 올렸으면 업로드 카테고리로 출석을 만든다.
 
     업로드 화면은 카테고리를 묻지 않으므로 태그가 비어 오면 출석에서 고른 활동을 태그로 쓴다.
+    설명도 같다: 출석 한마디가 있으면 그것이 게시물 설명이 된다. 한마디가 비어 있고 게시물에
+    설명이 실려 왔으면(예전 앱) 그 설명을 출석 한마디로 올린다.
     """
     day = local_day(post.created_at)
     row = find(db, post.user_id, day)
@@ -150,6 +162,10 @@ def link_post(db: Session, post: Post) -> Attendance:
         db.add(row)
         db.flush()
     post.attendance_id = row.id
+    if row.memo:
+        post.caption = row.memo
+    elif post.caption and post.caption.strip():
+        row.memo = normalize_memo(post.caption.strip()[:MEMO_MAX_LEN])
     if not parse_tags(post.tags):
         post.tags = row.activities
     db.flush()

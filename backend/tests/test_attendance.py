@@ -124,6 +124,42 @@ def test_upload_without_category_before_check_in_uses_default_activity(client: T
     assert json.loads(post.tags) == ["일상"]
 
 
+def test_upload_takes_caption_from_attendance_memo(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    with _today_patch():
+        svc.check_in(db, uid, ["독서"], "40쪽 읽음")
+    post = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))
+    post.caption = None
+    svc.link_post(db, post)
+    assert post.caption == "40쪽 읽음"
+
+
+def test_editing_check_in_memo_updates_linked_post_captions(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    with _today_patch():
+        svc.check_in(db, uid, ["독서"], "40쪽 읽음")
+        first = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))
+        second = _post(db, uid, datetime(2026, 12, 15, 4, 0, tzinfo=timezone.utc))
+        svc.link_post(db, first)
+        svc.link_post(db, second)
+        svc.check_in(db, uid, ["독서"], "60쪽까지 읽음")
+    assert first.caption == second.caption == "60쪽까지 읽음"
+
+    with _today_patch():
+        svc.check_in(db, uid, ["독서"], "  ")
+    assert first.caption is None
+
+
+def test_caption_from_old_client_fills_empty_memo(client: TestClient, db: Session) -> None:
+    _, uid = _register(client)
+    with _today_patch():
+        att = svc.check_in(db, uid, ["운동"], None)
+    post = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))  # caption="오늘 기록"
+    svc.link_post(db, post)
+    assert att.memo == "오늘 기록"
+    assert post.caption == "오늘 기록"
+
+
 def test_deleting_proof_post_removes_only_proof_orange(client: TestClient, db: Session) -> None:
     _, uid = _register(client)
     post = _post(db, uid, datetime(2026, 12, 15, 3, 0, tzinfo=timezone.utc))

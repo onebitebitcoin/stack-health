@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect, useCallback, useMemo } from 'react'
 import { useNavigate } from 'react-router-dom'
 import toast from 'react-hot-toast'
-import { ChevronLeft, Flame, Share2, Check } from 'lucide-react'
+import { Flame, Share2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import LogoMark from '../components/LogoMark'
 import { useQueryClient } from '@tanstack/react-query'
@@ -9,13 +9,10 @@ import client from '../api/client'
 import { useAuthStore } from '../store/auth'
 import { getApiErrorMessage } from '../api/errors'
 import { MERGE_POLL_INTERVAL_MS, UPLOAD_STEP_CONFIG } from '../lib/constants'
-import type { PostVisibility } from '../api/types'
 import { isAxiosError } from 'axios'
 import StepMedia, { type MediaItem, MAX_IMAGES, IMAGE_CLIP_SECONDS } from './upload/StepMedia'
 import { type VideoFilterValue } from '../utils/videoFilter'
-import StepMeta from './upload/StepMeta'
 
-const STEPS_KEYS = ['media', 'meta'] as const
 const PIPELINE_JOB_KEY = 'upload_pipeline_job'
 const PIPELINE_JOB_MAX_AGE_MS = 23 * 60 * 60 * 1000
 
@@ -57,22 +54,15 @@ export default function UploadPage() {
   useAuthStore((s) => s.user)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const [step, setStep] = useState(0)
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
 
-  const [caption, setCaption] = useState('')
-  // 기본은 공개다. 비공개를 고르면 내 프로필에서만 보이고, 나중에 공개로 전환할 수 있다.
-  const [visibility, setVisibility] = useState<PostVisibility>('public')
-
   const [videoFilter, setVideoFilter] = useState<VideoFilterValue>('')
-  const [filteredPreviewUrl, setFilteredPreviewUrl] = useState<string | null>(null)
 
   const [uploading, setUploading] = useState(false)
   const [uploadProgress, setUploadProgress] = useState(0)
   const [done, setDone] = useState(false)
   const [shareToken, setShareToken] = useState('')
   const [error, setError] = useState('')
-  const [limitError, setLimitError] = useState('')
 
   const [pipelineJobId, setPipelineJobId] = useState<string | null>(null)
   const [pipelineStatus, setPipelineStatus] = useState<string | null>(null)
@@ -230,11 +220,6 @@ export default function UploadPage() {
     }
   }, [pipelineJobId, done, pollJob])
 
-  function handleBack() {
-    if (step === 0) return
-    setStep((prev) => prev - 1)
-  }
-
   async function handleUpload() {
     if (mediaItems.length === 0) return
     setError(''); setUploading(true); setUploadProgress(0)
@@ -243,9 +228,9 @@ export default function UploadPage() {
       const form = new FormData()
       mediaItems.forEach((m) => form.append('files', m.file, m.file.name))
       form.append('items_meta', JSON.stringify(mediaItems.map((m) => ({ kind: m.kind }))))
-      if (caption) form.append('caption', caption)
+      // 설명 글은 출석에서 쓴 한마디를 서버가 붙인다. 공개 범위는 공개로 올리고 프로필에서 바꾼다.
       if (videoFilter) form.append('video_filter', videoFilter)
-      form.append('visibility', visibility)
+      form.append('visibility', 'public')
       const postOnce = () => client.post<{ data: { job_id: string } }>(
         '/videos/upload-multi', form,
         { signal: ctrl.signal, timeout: 300_000, onUploadProgress: (e) => { if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 70)) } },
@@ -291,7 +276,6 @@ export default function UploadPage() {
             <Flame size={20} className="text-accent-text" />
             <span className="text-body font-semibold text-theme-primary">{t('done.title')}</span>
           </div>
-          {caption && <p className="text-body text-theme-muted mb-4">"{caption}"</p>}
         </div>
         <div className="flex w-full max-w-sm flex-col gap-3 relative z-20">
           <button
@@ -346,66 +330,22 @@ export default function UploadPage() {
   return (
     <div className="relative flex h-[100dvh] flex-col bg-theme-page pb-nav-safe lg:max-w-2xl lg:mx-auto">
       <div className="px-4 pt-4 pb-3">
-        <div className="flex items-center gap-2 mb-3">
-          {step > 0 ? (
-            <button onClick={handleBack} className="flex-shrink-0 p-1 text-theme-muted hover:text-theme-primary transition-colors" aria-label={t('common:back')}>
-              <ChevronLeft size={20} strokeWidth={1.5} />
-            </button>
-          ) : (
-            <div className="w-7 flex-shrink-0" />
-          )}
-          <span className="text-body font-semibold text-theme-primary">{t('pageTitle')}</span>
-        </div>
-        <div data-testid="step-bar" className="flex items-start">
-          {STEPS_KEYS.flatMap((key, i) => {
-            const isCompleted = i < step
-            const isActive = i === step
-            const nodes = [
-              <div key={`step-${i}`} className="flex flex-col items-center gap-2">
-                <div className={`w-7 h-7 rounded-pill flex items-center justify-center flex-shrink-0 transition-all ${
-                  isCompleted ? 'bg-accent text-accent-fg' : isActive ? 'bg-accent text-accent-fg ring-4 ring-accent/20' : 'bg-theme-surface2 text-theme-muted'
-                }`}>
-                  {isCompleted ? <Check size={12} strokeWidth={2.5} /> : <span className="text-label font-bold">{i + 1}</span>}
-                </div>
-                <span className={`text-label leading-tight text-center font-medium ${isActive ? 'text-accent' : isCompleted ? 'text-theme-muted' : 'text-theme-muted'}`}>
-                  {t(`steps.${key}`)}
-                </span>
-              </div>,
-            ]
-            if (i < STEPS_KEYS.length - 1) {
-              nodes.push(<div key={`line-${i}`} className={`flex-1 h-0.5 mt-4 transition-colors ${isCompleted ? 'bg-accent' : 'bg-theme-surface2'}`} />)
-            }
-            return nodes
-          })}
-        </div>
+        <span className="text-body font-semibold text-theme-primary">{t('pageTitle')}</span>
       </div>
 
-      {step === 0 && (
-        <StepMedia
-          fileInputRef={fileInputRef}
-          items={mediaItems}
-          onAddFiles={handleAddFiles}
-          onRemove={handleRemoveMedia}
-          onReorder={handleReorderMedia}
-          estimatedSeconds={estimatedSeconds}
-          error={error}
-          onNext={() => setStep(1)}
-          videoFilter={videoFilter}
-          setVideoFilter={setVideoFilter}
-          onFilteredPreviewChange={setFilteredPreviewUrl}
-        />
-      )}
-      {step === 1 && (
-        <StepMeta
-          visibility={visibility} setVisibility={setVisibility}
-          caption={caption} setCaption={setCaption}
-          limitError={limitError} setLimitError={setLimitError}
-          error={error} uploading={uploading} onUpload={handleUpload}
-          items={mediaItems}
-          videoFilter={videoFilter}
-          filteredPreviewUrl={filteredPreviewUrl}
-        />
-      )}
+      <StepMedia
+        fileInputRef={fileInputRef}
+        items={mediaItems}
+        onAddFiles={handleAddFiles}
+        onRemove={handleRemoveMedia}
+        onReorder={handleReorderMedia}
+        estimatedSeconds={estimatedSeconds}
+        error={error}
+        onSubmit={handleUpload}
+        submitting={uploading}
+        videoFilter={videoFilter}
+        setVideoFilter={setVideoFilter}
+      />
     </div>
   )
 }

@@ -42,11 +42,10 @@ interface Props {
   onReorder: (items: MediaItem[]) => void
   estimatedSeconds: number
   error: string
-  onNext: () => void
+  onSubmit: () => void
+  submitting?: boolean
   videoFilter: VideoFilterValue
   setVideoFilter: (value: VideoFilterValue) => void
-  /** 필터 적용된 미리보기 프레임 URL을 상위로 전달 (StepMeta 최종 미리보기에서 재사용). */
-  onFilteredPreviewChange?: (url: string | null) => void
 }
 
 /** 첫 미디어에서 프리뷰용 프레임 1장을 JPEG Blob으로 캡처 (이미지는 파일 그대로). */
@@ -229,8 +228,8 @@ function FilterDropdown({
 }
 
 export default function StepMedia({
-  fileInputRef, items, onAddFiles, onRemove, onReorder, estimatedSeconds, error, onNext,
-  videoFilter, setVideoFilter, onFilteredPreviewChange,
+  fileInputRef, items, onAddFiles, onRemove, onReorder, estimatedSeconds, error, onSubmit, submitting = false,
+  videoFilter, setVideoFilter,
 }: Props) {
   const { t } = useTranslation('upload')
   const localInputRef = useRef<HTMLInputElement>(null)
@@ -265,10 +264,6 @@ export default function StepMedia({
     return () => { cancelled = true }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [videoFilter, firstItemId])
-
-  useEffect(() => {
-    onFilteredPreviewChange?.(previewUrl)
-  }, [previewUrl, onFilteredPreviewChange])
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
@@ -387,11 +382,11 @@ export default function StepMedia({
 
       <div className="mt-auto pb-2">
         <button
-          onClick={onNext}
-          disabled={!canProceed}
+          onClick={onSubmit}
+          disabled={!canProceed || submitting}
           className="w-full rounded-card bg-accent py-3 font-semibold text-accent-fg disabled:opacity-40"
         >
-          {t('media.next')}
+          {t('media.upload')}
         </button>
       </div>
     </div>

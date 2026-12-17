@@ -5,8 +5,7 @@
     "tagChallenge": "태그·챌린지",
     "record": "음성 녹음",
     "caption": "설명·사진",
-    "media": "미디어",
-    "meta": "설명"
+    "media": "미디어"
   },
   "media": {
     "title": "영상 또는 사진을 올리세요",
@@ -15,7 +14,7 @@
     "counter": "사진 {{images}}/{{maxImages}} · 영상 {{video}}/1",
     "estimatedLength": "예상 길이 약 {{seconds}}초",
     "tooLong": "최대 {{max}}초까지 가능해요",
-    "next": "다음",
+    "upload": "올리기",
     "videoLimit": "영상은 1개만 올릴 수 있어요.",
     "imageLimit": "사진은 최대 {{max}}장까지 올릴 수 있어요.",
     "unsupported": "지원하지 않는 파일 형식이에요."
@@ -40,11 +39,7 @@
     "subtitleLanguage": "자막 언어",
     "subtitleLanguageKo": "한국어",
     "subtitleLanguageEn": "English",
-    "subtitleLanguageAuto": "자동 감지",
-    "captionLabel": "설명",
-    "captionOptional": "(선택)",
-    "captionPlaceholder": "오늘의 기록을 간략하게 요약해주세요. #라이트닝결제 #비트코인공부",
-    "uploadStart": "업로드 시작"
+    "subtitleLanguageAuto": "자동 감지"
   },
   "edit": {
     "title": "게시물 수정",

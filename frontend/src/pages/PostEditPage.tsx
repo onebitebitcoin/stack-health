@@ -8,7 +8,6 @@ import client from '../api/client'
 import { getApiErrorMessage } from '../api/errors'
 import type { Post, PostVisibility } from '../api/types'
 import { MAIN_CATEGORIES, MAIN_CATEGORY_LABEL_KEYS, type MainCategory } from '../constants/category'
-import { CAPTION_MAX_LEN } from '../constants/caption'
 
 export default function PostEditPage() {
   const { postId } = useParams<{ postId: string }>()
@@ -19,7 +18,6 @@ export default function PostEditPage() {
   const [mainCategory, setMainCategory] = useState<MainCategory | null>(null)
   // 세부 태그 UI는 폐기됐지만 저장 시 기존 tags[1:]를 잃지 않으려고 원본을 들고 있는다.
   const [originalTags, setOriginalTags] = useState<string[]>([])
-  const [caption, setCaption] = useState('')
   const [visibility, setVisibility] = useState<PostVisibility>('public')
   const [error, setError] = useState('')
 
@@ -34,7 +32,6 @@ export default function PostEditPage() {
 
   useEffect(() => {
     if (!post) return
-    setCaption(post.caption ?? '')
     const tags = post.tags ?? []
     const main = tags[0] && (MAIN_CATEGORIES as readonly string[]).includes(tags[0]) ? (tags[0] as MainCategory) : null
     setMainCategory(main)
@@ -46,8 +43,8 @@ export default function PostEditPage() {
     mutationFn: async () => {
       // 세부 태그는 더 이상 편집하지 않지만, 기존 값(tags[1:])은 그대로 실어 보존한다.
       const tags = [mainCategory, ...originalTags.slice(1)].filter((v): v is string => Boolean(v))
+      // 설명 글은 출석 화면의 한마디에서 고친다. 여기서는 보내지 않아 서버 값을 그대로 둔다.
       const body: Record<string, unknown> = {
-        caption,
         tags,
         visibility,
       }
@@ -121,13 +118,6 @@ export default function PostEditPage() {
           <p className="mt-2 text-label text-theme-muted">
             {visibility === 'private' ? t('visibility.privateHint') : t('visibility.publicHint')}
           </p>
-        </div>
-
-        {/* 설명 */}
-        <div className="flex flex-col gap-1">
-          <p className="text-body font-semibold text-theme-primary mb-1">{t('caption.captionLabel')} <span className="text-label font-normal text-theme-muted">{t('caption.captionOptional')}</span></p>
-          <textarea value={caption} onChange={(e) => setCaption(e.target.value.slice(0, CAPTION_MAX_LEN))} maxLength={CAPTION_MAX_LEN} placeholder={t('caption.captionPlaceholder')} rows={5} className="resize-none rounded-card bg-theme-surface px-4 py-3 text-theme-primary placeholder-theme-muted outline-none focus:ring-2 focus:ring-accent" />
-          <p className="text-right text-label text-theme-muted">{caption.length}/{CAPTION_MAX_LEN}</p>
         </div>
 
         {error && <p className="text-body text-danger">{error}</p>}
