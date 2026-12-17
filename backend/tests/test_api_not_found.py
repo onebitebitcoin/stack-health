@@ -56,3 +56,14 @@ def test_spa_route_still_serves_index_html(client: TestClient) -> None:
 
 def test_existing_api_route_unaffected(client: TestClient) -> None:
     assert client.get("/health").status_code == 200
+
+
+@spa_mounted
+def test_spa_route_returns_503_while_static_files_are_swapped(
+    client: TestClient, tmp_path: pytest.TempPathFactory, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    # 배포가 backend/static 을 갈아 끼우는 순간처럼 index.html 이 없을 때
+    monkeypatch.setattr(main, "_static_dir", tmp_path)
+    res = client.get("/profile")
+    assert res.status_code == 503
+    assert res.headers["retry-after"] == "5"

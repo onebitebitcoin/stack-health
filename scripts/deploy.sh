@@ -89,8 +89,16 @@ worker/.venv/bin/pip install --quiet -r worker/requirements.txt
 # ── Step 3: 프론트엔드 빌드 ───────────────────────────────────────────
 echo "[3/8] 프론트엔드 빌드..."
 set -a; source "$APP_DIR/.env"; set +a
-cd frontend && npm ci --silent && npm run build
+# 지금 트래픽을 받는 슬롯도 backend/static 을 읽는다. vite 가 그 폴더를 비우고 다시 채우는
+# 몇 초 동안 index.html 이 없어 SPA 요청이 500 이 났다(2026-12-17). 그래서 옆 폴더에 빌드하고
+# 이름만 바꿔 갈아 끼운다. 두 mv 사이의 공백은 수 밀리초다.
+rm -rf backend/static.next backend/static.prev
+cd frontend && npm ci --silent && npm run build -- --outDir ../backend/static.next
 cd "$APP_DIR"
+test -f backend/static.next/index.html
+if [ -d backend/static ]; then mv backend/static backend/static.prev; fi
+mv backend/static.next backend/static
+rm -rf backend/static.prev
 
 # ── Step 4: DB 마이그레이션 — expand 단계 ────────────────────────────
 # 이 시점에는 구 슬롯이 아직 nginx 트래픽을 받고 있고 두 슬롯이 같은 DB 를 본다.

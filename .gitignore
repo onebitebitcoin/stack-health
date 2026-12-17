@@ -32,6 +32,8 @@ build/
 *.egg
 *.whl
 backend/static/
+backend/static.next/
+backend/static.prev/
 
 # Logs
 *.log

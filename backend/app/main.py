@@ -306,8 +306,12 @@ if _static_dir.exists():
             finally:
                 db.close()
 
+        index_path = _static_dir / "index.html"
+        if not index_path.is_file():
+            # 배포 중 정적 파일을 갈아 끼우는 짧은 순간. 예외로 500 을 내지 않고 잠시 뒤 다시 오게 한다.
+            return HTMLResponse("잠시 후 다시 시도해 주세요.", status_code=503, headers={"Retry-After": "5"})
         return FileResponse(
-            str(_static_dir / "index.html"),
+            str(index_path),
             headers={
                 "Cache-Control": "no-cache, no-store, must-revalidate",
                 "Pragma": "no-cache",
