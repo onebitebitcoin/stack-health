@@ -30,6 +30,8 @@ function buildProps(overrides: Partial<React.ComponentProps<typeof StepMedia>> =
     onSubmit: vi.fn(),
     videoFilter: '' as const,
     setVideoFilter: vi.fn(),
+    visibility: 'public' as const,
+    setVisibility: vi.fn(),
     ...overrides,
   }
 }

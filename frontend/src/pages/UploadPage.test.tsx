@@ -11,8 +11,9 @@ vi.mock('../api/client', () => ({
 vi.mock('./upload/StepMedia', () => ({
   MAX_IMAGES: 5,
   IMAGE_CLIP_SECONDS: 3,
-  default: ({ onAddFiles, onSubmit }: { onAddFiles: (f: FileList) => void; onSubmit: () => void }) => (
+  default: ({ onAddFiles, onSubmit, setVisibility }: { onAddFiles: (f: FileList) => void; onSubmit: () => void; setVisibility: (v: string) => void }) => (
     <>
+      <button onClick={() => setVisibility('private')}>private</button>
       <button onClick={() => onAddFiles([new File(['x'], 'a.jpg', { type: 'image/jpeg' })] as unknown as FileList)}>add</button>
       <button onClick={onSubmit}>upload</button>
     </>
@@ -55,5 +56,16 @@ describe('UploadPage', () => {
     expect(form.get('caption')).toBeNull()
     expect(form.get('visibility')).toBe('public')
     expect(form.getAll('files')).toHaveLength(1)
+  })
+
+  it('비공개를 고르면 비공개로 올린다', async () => {
+    renderPage()
+    await userEvent.click(screen.getByText('add'))
+    await userEvent.click(screen.getByText('private'))
+    await userEvent.click(screen.getByText('upload'))
+
+    await waitFor(() => expect(mockClient.post).toHaveBeenCalled())
+    const [, form] = mockClient.post.mock.calls[0] as [string, FormData]
+    expect(form.get('visibility')).toBe('private')
   })
 })

@@ -2,6 +2,8 @@ import { useEffect, useRef, useState, type ChangeEvent, type ReactNode, type Ref
 import { useTranslation } from 'react-i18next'
 import { ImagePlus, Film, X, GripVertical, Loader2, Wand2, PenLine, Stamp, Palette, Contrast, Ban, ChevronDown, Check } from 'lucide-react'
 import client from '../../api/client'
+import type { PostVisibility } from '../../api/types'
+import VisibilityPicker from './VisibilityPicker'
 import { VIDEO_FILTER_OPTIONS, type VideoFilterValue } from '../../utils/videoFilter'
 import {
   DndContext,
@@ -46,6 +48,8 @@ interface Props {
   submitting?: boolean
   videoFilter: VideoFilterValue
   setVideoFilter: (value: VideoFilterValue) => void
+  visibility: PostVisibility
+  setVisibility: (v: PostVisibility) => void
 }
 
 /** 첫 미디어에서 프리뷰용 프레임 1장을 JPEG Blob으로 캡처 (이미지는 파일 그대로). */
@@ -229,7 +233,7 @@ function FilterDropdown({
 
 export default function StepMedia({
   fileInputRef, items, onAddFiles, onRemove, onReorder, estimatedSeconds, error, onSubmit, submitting = false,
-  videoFilter, setVideoFilter,
+  videoFilter, setVideoFilter, visibility, setVisibility,
 }: Props) {
   const { t } = useTranslation('upload')
   const localInputRef = useRef<HTMLInputElement>(null)
@@ -379,6 +383,8 @@ export default function StepMedia({
       )}
 
       {error && <p className="text-body text-danger text-center">{error}</p>}
+
+      <VisibilityPicker value={visibility} onChange={setVisibility} />
 
       <div className="mt-auto pb-2">
         <button

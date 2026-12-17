@@ -12,6 +12,7 @@ import { MERGE_POLL_INTERVAL_MS, UPLOAD_STEP_CONFIG } from '../lib/constants'
 import { isAxiosError } from 'axios'
 import StepMedia, { type MediaItem, MAX_IMAGES, IMAGE_CLIP_SECONDS } from './upload/StepMedia'
 import { type VideoFilterValue } from '../utils/videoFilter'
+import type { PostVisibility } from '../api/types'
 
 const PIPELINE_JOB_KEY = 'upload_pipeline_job'
 const PIPELINE_JOB_MAX_AGE_MS = 23 * 60 * 60 * 1000
@@ -56,6 +57,8 @@ export default function UploadPage() {
 
   const [mediaItems, setMediaItems] = useState<MediaItem[]>([])
 
+  // 기본은 공개다. 비공개를 고르면 내 프로필에서만 보이고, 나중에 공개로 바꿀 수 있다.
+  const [visibility, setVisibility] = useState<PostVisibility>('public')
   const [videoFilter, setVideoFilter] = useState<VideoFilterValue>('')
 
   const [uploading, setUploading] = useState(false)
@@ -228,9 +231,9 @@ export default function UploadPage() {
       const form = new FormData()
       mediaItems.forEach((m) => form.append('files', m.file, m.file.name))
       form.append('items_meta', JSON.stringify(mediaItems.map((m) => ({ kind: m.kind }))))
-      // 설명 글은 출석에서 쓴 한마디를 서버가 붙인다. 공개 범위는 공개로 올리고 프로필에서 바꾼다.
+      // 설명 글은 출석에서 쓴 한마디를 서버가 붙인다.
       if (videoFilter) form.append('video_filter', videoFilter)
-      form.append('visibility', 'public')
+      form.append('visibility', visibility)
       const postOnce = () => client.post<{ data: { job_id: string } }>(
         '/videos/upload-multi', form,
         { signal: ctrl.signal, timeout: 300_000, onUploadProgress: (e) => { if (e.total) setUploadProgress(Math.round((e.loaded / e.total) * 70)) } },
@@ -345,6 +348,8 @@ export default function UploadPage() {
         submitting={uploading}
         videoFilter={videoFilter}
         setVideoFilter={setVideoFilter}
+        visibility={visibility}
+        setVisibility={setVisibility}
       />
     </div>
   )
